@@ -5285,3 +5285,22 @@ body.bg-checker {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Player logo avatars on Standings champion card & MVP Spotlight */
+.st2-champ-player-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--th-accent) 55%, transparent);
+  flex-shrink: 0;
+}
+
+.mvp-player-logo {
+  width: 152px;
+  height: 152px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 2px solid color-mix(in srgb, var(--ff-accent) 65%, transparent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}

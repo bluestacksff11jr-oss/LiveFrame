@@ -280,6 +280,8 @@ function computeBrbRemaining(brb) {
   return secs;
 }
 
+let lastSideBoardSig = '';
+
 function renderTopBar(state) {
   const show = shouldShowLayer('topBar', state) && !(MODE === 'master' && state.tournament?.mode === 'CS' && state.overlay?.layers?.clashSquad);
   setVisible(el.topBar, show);
@@ -353,6 +355,18 @@ function renderSideBoard(state) {
   const scale = Math.min(Math.max(Number(ov.boardScale) || 1, 0.72), 1.25);
 
   const sorted = sortTeamsForHUD(state);
+  const sideSig = JSON.stringify({
+    isLeft,
+    detailed,
+    scale,
+    teams: sorted.map((s) => [
+      s.team.id, s.team.tag, s.team.name, s.team.color, s.team.logoUrl || '',
+      s.eliminated, s.placement, s.kills,
+      (s.team.players || []).map((p) => p.status || 'alive').join(','),
+    ]),
+  });
+  if (sideSig === lastSideBoardSig && el.sideBoard.innerHTML) return;
+  lastSideBoardSig = sideSig;
 
   const rowsHtml = sorted.map((s, idx) => {
     const t = s.team;
@@ -911,12 +925,16 @@ function renderStandings(state) {
   // 7. Highlighted 1st Place Champion Card with players & stats
   const champSlot = wrap.querySelector('.st2-champ-slot');
   if (champ) {
-    const playersHtml = (champ.team.players || []).slice(0, 4).map((p) => `
+    const playersHtml = (champ.team.players || []).slice(0, 4).map((p) => {
+      const pLogo = sanitizeMediaUrl(p.logoUrl || '');
+      return `
       <span class="st2-champ-player">
+        ${pLogo ? `<img class="st2-champ-player-logo" src="${escapeHtml(pLogo)}" alt="" />` : ''}
         <strong>${escapeHtml(p.ign)}</strong>
         <em>${Number(p.kills) || 0}K</em>
       </span>
-    `).join('');
+    `;
+    }).join('');
 
     champSlot.innerHTML = `
       <article class="st2-champ-card ${shouldReplay ? 'is-animating' : 'is-static'}"
@@ -1224,11 +1242,15 @@ function renderMVP(state) {
   if (!mvp) return;
   const cfg = state.overlay?.mvp || {};
 
+  const mvpLogo = sanitizeMediaUrl(mvp.player.logoUrl || '');
   el.mvp.innerHTML = `
     <div class="mvp-card">
       <div class="mvp-left">
-        ${teamBadgeMarkup(mvp.team, 148)}
-        <div style="margin-top:20px;font-family:var(--font-display);font-size:38px;color:#fff;letter-spacing:1.5px;">${escapeHtml(mvp.team.tag)}</div>
+        ${mvpLogo
+          ? `<img class="mvp-player-logo" src="${escapeHtml(mvpLogo)}" alt="" />
+             <div style="margin-top:12px;">${teamBadgeMarkup(mvp.team, 54)}</div>`
+          : teamBadgeMarkup(mvp.team, 148)}
+        <div style="margin-top:${mvpLogo ? '8px' : '20px'};font-family:var(--font-display);font-size:38px;color:#fff;letter-spacing:1.5px;">${escapeHtml(mvp.team.tag)}</div>
         <div style="font-size:13px;font-weight:700;color:var(--ff-accent);letter-spacing:2px;text-transform:uppercase;">${escapeHtml(mvp.player.role || 'PLAYER')}</div>
       </div>
       <div class="mvp-right">

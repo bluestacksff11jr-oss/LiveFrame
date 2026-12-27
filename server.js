@@ -540,14 +540,14 @@ wss.on('connection', (ws) => {
   });
 
   ws.on('close', () => {
-    const removedPeer = rtcPeers.delete(meta?.id);
+    const removedPeer = rtcPeers.delete(clientId);
     clients.delete(ws);
     if (removedPeer) broadcastRtcPeers();
     broadcastCounts();
   });
 
   ws.on('error', () => {
-    const removedPeer = rtcPeers.delete(meta?.id);
+    const removedPeer = rtcPeers.delete(clientId);
     clients.delete(ws);
     if (removedPeer) broadcastRtcPeers();
     broadcastCounts();

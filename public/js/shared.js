@@ -28,11 +28,12 @@ export const TEAM_COLORS = [
   '#f97316', '#14b8a6', '#eab308', '#e11d48',
 ];
 
-export function createPlayer(id, ign, role = 'RUSHER', kills = 0, status = 'alive', damage = 0, knocks = 0) {
+export function createPlayer(id, ign, role = 'RUSHER', kills = 0, status = 'alive', damage = 0, knocks = 0, logoUrl = '') {
   return {
     id,
     ign,
     role,
+    logoUrl,
     status, // 'alive' | 'knocked' | 'eliminated'
     kills,
     damage,
@@ -56,7 +57,7 @@ export function createTeam(slot, tag, name, color, players, logoUrl = '') {
     players: players.map((p, idx) =>
       typeof p === 'string'
         ? createPlayer(`t${slot}_p${idx + 1}`, p, ['IGL', 'RUSHER', 'SNIPER', 'SUPPORT'][idx] || 'PLAYER')
-        : createPlayer(`t${slot}_p${idx + 1}`, p.ign, p.role, p.kills || 0, p.status || 'alive', p.damage || 0, p.knocks || 0)
+        : createPlayer(`t${slot}_p${idx + 1}`, p.ign, p.role, p.kills || 0, p.status || 'alive', p.damage || 0, p.knocks || 0, p.logoUrl || '')
     ),
   };
 }

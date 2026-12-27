@@ -289,49 +289,55 @@ function renderLivePanel() {
   const summary = getAliveSummary(workState.teams);
 
   const mapOptions = MAPS.map((mp) => `<option value="${mp.id}" ${m.map === mp.id ? 'selected' : ''}>${mp.name}</option>`).join('');
-  const zoneOptions = ZONE_PHASES.map((z) => `<option value="${z.id}" ${Number(m.zoneIndex) === z.id ? 'selected' : ''}>${z.label} (${z.status})</option>`).join('');
+  const zoneButtons = ZONE_PHASES.map((z) => {
+    const shortLabel = z.id === 0 ? 'Drop' : (z.id === 6 ? 'Final' : `Zone ${z.id}`);
+    const isCritical = z.status === 'CRITICAL' || z.status === 'FINAL';
+    return `<button class="zone-btn ${Number(m.zoneIndex) === z.id ? 'active' : ''} ${isCritical ? 'critical' : ''}" data-zone-btn="${z.id}" type="button" title="${z.label} (${z.status}) — Press ${z.id}"><span>${shortLabel}</span><span class="btn-kbd">${z.id}</span></button>`;
+  }).join('');
 
   el.innerHTML = `
     <div class="match-toolbar">
-      <div class="mt-stat">
-        <span class="mt-stat-label">Alive Teams</span>
-        <span class="mt-stat-val alive">${summary.aliveTeams}/${summary.totalTeams}</span>
-      </div>
-      <div class="mt-stat">
-        <span class="mt-stat-label">Alive Players</span>
-        <span class="mt-stat-val">${summary.alivePlayers}</span>
-      </div>
-      <div class="mt-stat">
-        <span class="mt-stat-label">Total Elims</span>
-        <span class="mt-stat-val accent">${summary.totalKills}</span>
-      </div>
+      <div class="match-toolbar-row">
+        <div class="mt-stat">
+          <span class="mt-stat-label">Alive Teams</span>
+          <span class="mt-stat-val alive" id="lm-stat-teams">${summary.aliveTeams}/${summary.totalTeams}</span>
+        </div>
+        <div class="mt-stat">
+          <span class="mt-stat-label">Alive Players</span>
+          <span class="mt-stat-val" id="lm-stat-players">${summary.alivePlayers}</span>
+        </div>
+        <div class="mt-stat">
+          <span class="mt-stat-label">Total Elims</span>
+          <span class="mt-stat-val accent" id="lm-stat-kills">${summary.totalKills}</span>
+        </div>
 
-      <div class="field" style="width:74px;">
-        <label>Match #</label>
-        <input class="input" id="lm-number" type="number" min="1" max="99" value="${m.number || 1}" />
-      </div>
-      <div class="field" style="width:126px;">
-        <label>Map</label>
-        <select class="select" id="lm-map">${mapOptions}</select>
-      </div>
-      <div class="field" style="width:188px;">
-        <label>Zone Phase</label>
-        <select class="select" id="lm-zone">${zoneOptions}</select>
-      </div>
-      <div class="field" style="width:110px;">
-        <label>Zone Timer</label>
-        <div style="display:flex;gap:4px;align-items:center;">
-          <span id="op-zone-clock" style="font-family:var(--font-display);font-size:26px;font-weight:700;min-width:50px;">${formatClock(currentZoneSecs(m))}</span>
-          <button class="btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}" id="lm-timer-toggle" type="button">${m.zoneRunning ? 'Pause' : 'Start'}</button>
+        <div class="field" style="width:74px;">
+          <label>Match #</label>
+          <input class="input" id="lm-number" type="number" min="1" max="99" value="${m.number || 1}" />
+        </div>
+        <div class="field" style="width:132px;">
+          <label>Map</label>
+          <select class="select" id="lm-map">${mapOptions}</select>
+        </div>
+
+        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;color:var(--ui-text-secondary);cursor:pointer;">
+            <input type="checkbox" id="lm-auto-alerts" ${autoAlerts ? 'checked' : ''} /> Auto Alerts
+          </label>
+          <button class="btn btn-sm btn-primary" id="lm-archive" type="button" title="Save match points to Standings & prepare next match">Archive → Next</button>
+          <button class="btn btn-sm btn-danger" id="lm-reset" type="button">Reset Match</button>
         </div>
       </div>
 
-      <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <label style="font-size:11px;display:flex;align-items:center;gap:5px;color:var(--ff-text-muted);cursor:pointer;">
-          <input type="checkbox" id="lm-auto-alerts" ${autoAlerts ? 'checked' : ''} /> Auto Alerts
-        </label>
-        <button class="btn btn-sm btn-primary" id="lm-archive" type="button" title="Save match points to Standings & prepare next match">Archive → Next Match</button>
-        <button class="btn btn-sm btn-danger" id="lm-reset" type="button">Reset Match</button>
+      <div class="match-toolbar-row zone-row">
+        <div class="zone-strip" role="group" aria-label="Zone Phase">
+          <span class="zone-strip-label">Zone</span>
+          ${zoneButtons}
+        </div>
+        <div class="zone-clock-box">
+          <span id="op-zone-clock" class="zone-clock-val">${formatClock(currentZoneSecs(m))}</span>
+          <button class="btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}" id="lm-timer-toggle" type="button" title="Start or pause zone timer (Space)">${m.zoneRunning ? 'Pause' : 'Start'} <span class="btn-kbd" style="color:inherit;border-color:rgba(255,255,255,0.28);">Space</span></button>
+        </div>
       </div>
     </div>
 
@@ -392,24 +398,17 @@ function renderLivePanel() {
     </div>
   `;
 
-  // Wire toolbar controls
+  // Wire toolbar controls (targeted DOM updates only — NEVER re-renders teams/players!)
   el.querySelector('#lm-number').addEventListener('change', (e) => {
     workState.match.number = Math.max(1, Number(e.target.value) || 1);
-    commitChange();
+    commitChange({ reRender: false });
   });
   el.querySelector('#lm-map').addEventListener('change', (e) => {
     workState.match.map = e.target.value;
-    commitChange();
+    commitChange({ reRender: false });
   });
-  el.querySelector('#lm-zone').addEventListener('change', (e) => {
-    const z = ZONE_PHASES.find((x) => x.id === Number(e.target.value));
-    if (!z) return;
-    workState.match.zoneIndex = z.id;
-    workState.match.zoneLabel = z.label;
-    workState.match.zoneStatus = z.status;
-    workState.match.zoneTimerSec = z.duration;
-    workState.match.timerUpdatedAt = Date.now();
-    commitChange();
+  el.querySelectorAll('[data-zone-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => setZonePhase(Number(btn.dataset.zoneBtn)));
   });
   el.querySelector('#lm-timer-toggle').addEventListener('click', () => {
     toggleZoneTimer();
@@ -575,6 +574,35 @@ function renderLivePanel() {
   });
 }
 
+function syncZoneStripDom() {
+  if (!workState) return;
+  const m = workState.match;
+  document.querySelectorAll('[data-zone-btn]').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.zoneBtn) === Number(m.zoneIndex));
+  });
+  const clk = document.getElementById('op-zone-clock');
+  if (clk) clk.textContent = formatClock(currentZoneSecs(m));
+  const toggleBtn = document.getElementById('lm-timer-toggle');
+  if (toggleBtn) {
+    toggleBtn.className = `btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}`;
+    toggleBtn.innerHTML = `${m.zoneRunning ? 'Pause' : 'Start'} <span class="btn-kbd" style="color:inherit;border-color:rgba(255,255,255,0.28);">Space</span>`;
+  }
+}
+
+function setZonePhase(zoneId) {
+  if (!workState) return;
+  const z = ZONE_PHASES.find((x) => x.id === Number(zoneId));
+  if (!z) return;
+  workState.match.zoneIndex = z.id;
+  workState.match.zoneLabel = z.label;
+  workState.match.zoneStatus = z.status;
+  workState.match.zoneTimerSec = z.duration;
+  workState.match.timerUpdatedAt = Date.now();
+  // Never re-render teams/players when switching Zone phase
+  commitChange({ reRender: false });
+  syncZoneStripDom();
+}
+
 function toggleZoneTimer() {
   if (!workState) return;
   const m = workState.match;
@@ -585,7 +613,9 @@ function toggleZoneTimer() {
     m.zoneRunning = true;
     m.timerUpdatedAt = Date.now();
   }
-  commitChange({ recordUndo: false });
+  // Never re-render teams/players when starting/pausing Zone timer
+  commitChange({ recordUndo: false, reRender: false });
+  syncZoneStripDom();
 }
 
 // ============ TAB 2: CLASH SQUAD (4v4) ============
@@ -1486,18 +1516,44 @@ function renderTeamsPanel() {
         <div class="field"><label>Team Color</label><input class="input" id="tm-color" type="color" value="${escapeHtml(selectedTeam.color)}" style="height:34px;padding:2px;" /></div>
         <div class="field"><label>Bonus Pts</label><input class="input" id="tm-bonus" type="number" value="${selectedTeam.bonusPts || 0}" /></div>
       </div>
-      <div class="field" style="margin-bottom:12px;">
-        <label>Custom Team Logo URL (Optional — leaves crisp geometric SVG badge if blank)</label>
-        <input class="input" id="tm-logo" placeholder="https://...png or leave blank for auto badge" value="${escapeHtml(selectedTeam.logoUrl || '')}" />
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:var(--ff-bg-elevated);border:1px solid var(--ui-border);border-radius:8px;">
+        <div id="tm-logo-preview">${teamBadgeMarkup(selectedTeam, 48)}</div>
+        <div class="field" style="flex:1;min-width:220px;">
+          <label>Team Logo (Upload PNG/JPG/WebP or paste URL — auto badge if blank)</label>
+          <input class="input" id="tm-logo" placeholder="https://...png or click Upload Team Logo" value="${escapeHtml(selectedTeam.logoUrl || '')}" />
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;padding-top:16px;">
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+            Upload Logo
+            <input type="file" id="tm-logo-file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" style="display:none;" />
+          </label>
+          ${selectedTeam.logoUrl ? `<button class="btn btn-sm btn-danger" id="tm-logo-clear" type="button">Remove</button>` : ''}
+        </div>
       </div>
       <div class="grid-2">
-        ${selectedTeam.players.map((p, idx) => `
-          <div style="display:grid;grid-template-columns:1fr 110px 80px;gap:6px;align-items:end;padding:8px;background:var(--ff-bg-elevated);border-radius:4px;">
-            <div class="field"><label>Player ${idx + 1} IGN</label><input class="input" data-ep-ign="${idx}" value="${escapeHtml(p.ign)}" /></div>
-            <div class="field"><label>Role</label><input class="input" data-ep-role="${idx}" value="${escapeHtml(p.role)}" /></div>
-            <div class="field"><label>Damage</label><input class="input" type="number" data-ep-dmg="${idx}" value="${p.damage || 0}" /></div>
-          </div>
-        `).join('')}
+        ${selectedTeam.players.map((p, idx) => {
+          const pLogo = sanitizeMediaUrl(p.logoUrl || '');
+          return `
+            <div style="display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--ff-bg-elevated);border:1px solid var(--ui-border);border-radius:8px;">
+              <div style="display:grid;grid-template-columns:1fr 110px 76px;gap:6px;align-items:end;">
+                <div class="field"><label>Player ${idx + 1} Name (IGN)</label><input class="input" data-ep-ign="${idx}" value="${escapeHtml(p.ign)}" /></div>
+                <div class="field"><label>Role</label><input class="input" data-ep-role="${idx}" value="${escapeHtml(p.role)}" /></div>
+                <div class="field"><label>Damage</label><input class="input" type="number" data-ep-dmg="${idx}" value="${p.damage || 0}" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${pLogo
+                  ? `<img src="${escapeHtml(pLogo)}" alt="" style="width:30px;height:30px;border-radius:6px;object-fit:cover;border:1px solid var(--ui-border-strong);background:#0c1018;" />`
+                  : `<span style="width:30px;height:30px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ui-text-muted);border:1px dashed var(--ui-border-strong);background:rgba(255,255,255,0.02);">${escapeHtml((p.ign || 'P').slice(0, 1).toUpperCase())}</span>`}
+                <input class="input" style="flex:1;min-width:120px;font-size:11.5px;padding:5px 8px;" data-ep-logo="${idx}" placeholder="Player logo URL (optional)" value="${escapeHtml(p.logoUrl || '')}" />
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  Upload
+                  <input type="file" data-ep-logo-file="${idx}" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" style="display:none;" />
+                </label>
+                ${pLogo ? `<button class="btn btn-sm btn-danger" data-ep-logo-clear="${idx}" type="button" title="Remove player logo">&times;</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
       </div>
     </div>
   `;
@@ -1529,8 +1585,28 @@ function renderTeamsPanel() {
     selectedTeam.bonusPts = Number(el.querySelector('#tm-bonus').value) || 0;
     selectedTeam.logoUrl = el.querySelector('#tm-logo').value.trim();
     commitChange();
+    const prev = el.querySelector('#tm-logo-preview');
+    if (prev) prev.innerHTML = teamBadgeMarkup(selectedTeam, 48);
   };
   ['#tm-tag', '#tm-name', '#tm-color', '#tm-bonus', '#tm-logo'].forEach((id) => el.querySelector(id).addEventListener('change', saveTeam));
+
+  el.querySelector('#tm-logo-file')?.addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const uploaded = await uploadMediaFile(file, { allowVideo: false });
+    if (uploaded?.url) {
+      selectedTeam.logoUrl = uploaded.url;
+      commitChange();
+      renderTeamsPanel();
+    }
+    e.target.value = '';
+  });
+
+  el.querySelector('#tm-logo-clear')?.addEventListener('click', () => {
+    selectedTeam.logoUrl = '';
+    commitChange();
+    renderTeamsPanel();
+  });
 
   el.querySelectorAll('[data-ep-ign]').forEach((inp) => {
     inp.addEventListener('change', () => { selectedTeam.players[Number(inp.dataset.epIgn)].ign = inp.value; commitChange(); });
@@ -1540,6 +1616,35 @@ function renderTeamsPanel() {
   });
   el.querySelectorAll('[data-ep-dmg]').forEach((inp) => {
     inp.addEventListener('change', () => { selectedTeam.players[Number(inp.dataset.epDmg)].damage = Math.max(0, Number(inp.value) || 0); commitChange(); });
+  });
+  el.querySelectorAll('[data-ep-logo]').forEach((inp) => {
+    inp.addEventListener('change', () => {
+      selectedTeam.players[Number(inp.dataset.epLogo)].logoUrl = inp.value.trim();
+      commitChange();
+      renderTeamsPanel();
+    });
+  });
+  el.querySelectorAll('[data-ep-logo-file]').forEach((inp) => {
+    inp.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const idx = Number(inp.dataset.epLogoFile);
+      const uploaded = await uploadMediaFile(file, { allowVideo: false });
+      if (uploaded?.url) {
+        selectedTeam.players[idx].logoUrl = uploaded.url;
+        commitChange();
+        renderTeamsPanel();
+      }
+      e.target.value = '';
+    });
+  });
+  el.querySelectorAll('[data-ep-logo-clear]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.epLogoClear);
+      selectedTeam.players[idx].logoUrl = '';
+      commitChange();
+      renderTeamsPanel();
+    });
   });
 }
 
@@ -3866,11 +3971,14 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const k = e.key.toLowerCase();
+  if (k >= '0' && k <= '6' && workState) { setZonePhase(Number(k)); return; }
   if (k === 'p') pushStagedLive();
   else if (k === 'b' && workState) { workState.overlay.activeScene = ''; workState.overlay.layers.booyah = !workState.overlay.layers.booyah; commitChange(); }
   else if (k === 's' && workState) { workState.overlay.activeScene = ''; workState.overlay.layers.standings = !workState.overlay.layers.standings; commitChange(); }
   else if (k === 't' && workState) { workState.overlay.activeScene = ''; workState.overlay.layers.topBar = !workState.overlay.layers.topBar; commitChange(); }
   else if (k === 'l' && workState) { workState.overlay.activeScene = ''; workState.overlay.layers.lowerThird = !workState.overlay.layers.lowerThird; commitChange(); }
+  else if (k === 'm' && workState) { applyPreset('scene:mapview'); }
+  else if (k === 'c' && workState) { applyPreset('scene:caster'); }
   else if (e.code === 'Space') { e.preventDefault(); toggleZoneTimer(); }
 });
 
@@ -3966,6 +4074,10 @@ sync.on('rtcPeers', ({ peers }) => {
 sync.on('state', ({ state, sourceId }) => {
   const normalized = ensureStateDefaults(state) || state;
   liveState = deepClone(normalized);
+  // Ignore server echo of our own live push so operator UI never double-renders or jumps
+  if (sourceId && sourceId === sync.clientId && syncMode === 'live' && workState) {
+    return;
+  }
   // Don't clobber operator's unsaved draft when in STAGED mode (except init/undo/archive/reset)
   const forceReplace = ['init', 'undo', 'archive', 'reset-match', 'reset-all', 'import'].includes(sourceId);
   if (!workState || syncMode === 'live' || !isDirty || forceReplace) {
