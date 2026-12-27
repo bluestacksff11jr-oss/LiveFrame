@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiveFrame.OBS Studio</title>
+  <meta name="description" content="Clean live broadcast overlay studio for OBS Studio with an operator control workspace, imported MP4/JPG banners, countdown screens, and real-time sync." />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <header class="hub-header">
+    <a href="/" class="hub-brand">LiveFrame.OBS Studio</a>
+    <nav class="hub-nav" aria-label="Primary">
+      <a href="#workflow">Workflow</a>
+      <a href="#links">Overlay Links</a>
+      <a href="#obs-settings">OBS Settings</a>
+    </nav>
+    <a href="/operator" class="btn btn-primary">Open Studio</a>
+  </header>
+
+  <main class="hub-wrap">
+    <section class="hub-hero">
+      <div class="hub-hero-copy">
+        <div class="hub-kicker">Broadcast Overlay Workspace</div>
+        <h1 class="hub-h1">Run clean live overlays in OBS without clutter</h1>
+        <p class="hub-lead">
+          Manage matches, scores, your official logo, and MP4/JPG banners privately in the operator console while OBS Studio displays a crisp, transparent 1920&times;1080 broadcast layer.
+        </p>
+        <div class="hub-cta-row">
+          <a href="/operator" class="btn btn-primary">Open Studio</a>
+          <a href="/overlay" target="_blank" rel="noopener" class="btn">Open Overlay</a>
+        </div>
+        <div id="hub-status" class="hub-meta-strip"></div>
+      </div>
+
+      <div class="hub-preview">
+        <iframe src="/overlay?preview=1&bg=dark" title="Live Overlay Preview"></iframe>
+      </div>
+    </section>
+
+    <section class="hub-section" id="workflow">
+      <h2 class="hub-section-title">How it works</h2>
+      <p class="hub-section-sub">Three simple steps to go live with transparent overlays and custom banners.</p>
+      <div class="hub-steps">
+        <div class="step-item">
+          <div class="step-num">01</div>
+          <h3>Set up your studio</h3>
+          <p>Open <code>/operator</code> on your second screen or phone. Upload your official logo and any MP4 or JPG banners under Banners &amp; Media.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">02</div>
+          <h3>Add one OBS source</h3>
+          <p>In OBS Studio, add a Browser source pointing to <code>/overlay</code> at 1920&times;1080. Its background stays transparent over your gameplay.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">03</div>
+          <h3>Switch live or staged</h3>
+          <p>Update scores, countdowns, and banners in Live mode for instant changes, or switch to Staged to prepare edits and press <span class="kbd">P</span> when ready.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hub-section" id="links">
+      <h2 class="hub-section-title">OBS Browser Source links</h2>
+      <p class="hub-section-sub">Use the Master Overlay for everything, or add individual scenes separately.</p>
+      <div id="hub-urls"></div>
+    </section>
+
+    <section class="hub-section" id="obs-settings">
+      <h2 class="hub-section-title">Recommended OBS settings</h2>
+      <p class="hub-section-sub">Apply these settings to each Browser source for crisp, flicker-free playback.</p>
+      <div class="spec-row">
+        <div class="spec-item">
+          <strong>1920 &times; 1080</strong>
+          <span>Full HD canvas resolution</span>
+        </div>
+        <div class="spec-item">
+          <strong>60 FPS</strong>
+          <span>Smooth motion and video banners</span>
+        </div>
+        <div class="spec-item">
+          <strong>Shutdown disabled</strong>
+          <span>Uncheck Shutdown when not visible</span>
+        </div>
+        <div class="spec-item">
+          <strong>Auto-refresh disabled</strong>
+          <span>Uncheck Refresh when scene becomes active</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hub-footer">
+    <span>LiveFrame.OBS Studio</span>
+    <span>Local real-time broadcast console</span>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script type="module">
+    const origin = window.location.origin;
+    const links = [
+      { name: '1. Overlay Controls Only (Operator)', url: `${origin}/operator` },
+      { name: '2. All-in-One Broadcast + Casters Join (OBS & Live Cams/Map)', url: `${origin}/overlay` },
+      { name: 'In-Match HUD', url: `${origin}/overlay?mode=hud` },
+      { name: 'Gameplay Overlay (Top Bar + Side Board + Facecam)', url: `${origin}/overlay?mode=gameplay` },
+      { name: 'Facecam Only (Transparent Position / Tag / Optional Frame)', url: `${origin}/overlay?mode=facecam` },
+      { name: 'Starting Soon Scene (Character + Countdown)', url: `${origin}/overlay?mode=starting` },
+      { name: 'Solo Caster Desk (Live Transparent Webcam Cutout · x=270 y=130)', url: `${origin}/overlay?mode=caster` },
+      { name: 'Duo Caster Desk (2 Live Transparent Webcam Cutouts)', url: `${origin}/overlay?mode=caster2` },
+      { name: 'Map View Scene (Live Transparent Map Capture Window · x=1030 y=75)', url: `${origin}/overlay?mode=mapview` },
+      { name: 'Slot List Scene (Live Webcam Cutout + 12-Slot Reveal Poster)', url: `${origin}/overlay?mode=slotlist` },
+      { name: 'Starting Soon / Be Ready Countdown', url: `${origin}/overlay?mode=brb` },
+      { name: 'Fullscreen Banner / MP4 Player', url: `${origin}/overlay?mode=banner` },
+      { name: 'Overall Standings', url: `${origin}/overlay?mode=standings` },
+      { name: 'Match Results', url: `${origin}/overlay?mode=matchresults` },
+      { name: 'Booyah! Celebration', url: `${origin}/overlay?mode=booyah` },
+      { name: 'MVP Spotlight', url: `${origin}/overlay?mode=mvp` },
+      { name: 'Clash Squad 4v4', url: `${origin}/overlay?mode=clashsquad` },
+    ];
+
+    const wrap = document.getElementById('hub-urls');
+    wrap.innerHTML = links.map((l) => `
+      <div class="url-row">
+        <div class="url-info">
+          <div class="url-name">${l.name}</div>
+          <span class="url-code">${l.url}</span>
+        </div>
+        <div class="url-btns">
+          <button class="btn btn-sm" data-copy="${l.url}" type="button">Copy</button>
+          <a class="btn btn-sm" href="${l.url}" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+    `).join('');
+
+    wrap.querySelectorAll('[data-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+        } catch {}
+        const t = document.createElement('div');
+        t.className = 'toast ok';
+        t.textContent = 'Copied OBS source URL';
+        document.getElementById('toast-container').appendChild(t);
+        setTimeout(() => t.remove(), 2200);
+      });
+    });
+
+    fetch('/api/health').then((r) => r.json()).then((d) => {
+      const s = document.getElementById('hub-status');
+      const parts = [
+        `<span class="pill ok"><span class="dot"></span>Ready</span>`,
+        `<span aria-hidden="true">·</span>`,
+        `<span>Overlays: ${d.clients?.overlays || 0}</span>`,
+        `<span aria-hidden="true">·</span>`,
+        `<span>Operators: ${d.clients?.operators || 0}</span>`,
+      ];
+      if (d.lanUrls?.[0]) {
+        parts.push(`<span aria-hidden="true">·</span>`, `<span>LAN: ${d.lanUrls[0]}</span>`);
+      }
+      s.innerHTML = parts.join('');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

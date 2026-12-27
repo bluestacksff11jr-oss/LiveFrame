@@ -1,0 +1,136 @@
+/* LiveFrame.OBS Studio — Liquid Glass Design Tokens */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap');
+
+:root {
+  /* Liquid Glass Studio Palette */
+  --ui-bg: #050812;
+  --ui-glass: rgba(16, 23, 40, 0.56);
+  --ui-glass-strong: rgba(14, 20, 36, 0.72);
+  --ui-glass-soft: rgba(255, 255, 255, 0.045);
+  --ui-glass-hover: rgba(255, 255, 255, 0.09);
+  --ui-glass-active: rgba(255, 255, 255, 0.13);
+
+  --ui-sidebar: rgba(10, 15, 29, 0.54);
+  --ui-surface: rgba(18, 26, 46, 0.52);
+  --ui-surface-2: rgba(255, 255, 255, 0.06);
+  --ui-surface-hover: rgba(255, 255, 255, 0.11);
+
+  --ui-border: rgba(255, 255, 255, 0.1);
+  --ui-border-strong: rgba(255, 255, 255, 0.18);
+  --ui-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --ui-specular-strong: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --ui-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.2);
+  --ui-blur: blur(26px) saturate(165%);
+  --ui-blur-sm: blur(16px) saturate(150%);
+
+  --ui-text: #f4f7fb;
+  --ui-text-secondary: rgba(226, 232, 245, 0.72);
+  --ui-text-muted: rgba(190, 204, 228, 0.52);
+
+  /* Liquid Azure -> Iris Accent */
+  --ui-accent: #38bdf8;
+  --ui-accent-2: #818cf8;
+  --ui-accent-grad: linear-gradient(135deg, #38bdf8 0%, #60a5fa 48%, #818cf8 100%);
+  --ui-accent-hover: linear-gradient(135deg, #5ccbfa 0%, #7bb5fc 48%, #98a2fa 100%);
+  --ui-accent-soft: rgba(56, 189, 248, 0.15);
+  --ui-on-accent: #04101f;
+
+  --ui-live: #34d399;
+  --ui-live-grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 100%);
+  --ui-live-soft: rgba(52, 211, 153, 0.15);
+  --ui-warn: #fbbf24;
+  --ui-warn-soft: rgba(251, 191, 36, 0.14);
+  --ui-danger: #fb7185;
+  --ui-danger-soft: rgba(251, 113, 133, 0.16);
+  --ui-info: #38bdf8;
+
+  /* Studio UI Typography (2+1 Rule) */
+  --ui-font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --ui-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ui-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Smooth Liquid Radii & Motion */
+  --r-sm: 10px;
+  --r-md: 15px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Legacy mappings for inline component styles & OBS overlay compatibility */
+  --ff-bg-deep: var(--ui-bg);
+  --ff-bg-panel: var(--ui-surface);
+  --ff-bg-elevated: var(--ui-surface-2);
+  --ff-bg-card: var(--ui-surface-2);
+  --ff-bg-plate: rgba(9, 13, 19, 0.9);
+  --ff-bg-plate-soft: rgba(14, 19, 27, 0.82);
+
+  --ff-border: var(--ui-border);
+  --ff-border-strong: var(--ui-border-strong);
+
+  --ff-text: var(--ui-text);
+  --ff-text-muted: var(--ui-text-secondary);
+  --ff-text-dim: var(--ui-text-muted);
+
+  --ff-accent: #38bdf8;
+  --ff-accent-hot: #818cf8;
+  --ff-accent-soft: rgba(56, 189, 248, 0.15);
+  --ff-danger: #fb7185;
+  --ff-danger-soft: rgba(251, 113, 133, 0.15);
+  --ff-alive: #34d399;
+  --ff-alive-soft: rgba(52, 211, 153, 0.15);
+  --ff-knocked: #fbbf24;
+  --ff-info: #38bdf8;
+
+  /* Broadcast Overlay Fonts (kept intact for /overlay) */
+  --font-display: 'Teko', 'Rajdhani', 'Arial Narrow', sans-serif;
+  --font-hud: 'Rajdhani', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Active Theme Tokens (populated dynamically from state.theme on /overlay) */
+  --th-bg: #070a0e;
+  --th-surface: #0e131a;
+  --th-surface-soft: #141b24;
+  --th-border: rgba(255, 255, 255, 0.1);
+  --th-border-strong: rgba(255, 255, 255, 0.2);
+  --th-text: #f3f6fa;
+  --th-text-muted: #98a4b5;
+  --th-text-dim: #627084;
+  --th-accent: #ffaa00;
+  --th-accent-hot: #ff6b00;
+  --th-danger: #ff2e44;
+  --th-alive: #10d98c;
+  --th-knocked: #ff9d00;
+  --th-info: #00c8f8;
+  --th-on-accent: #0b0e12;
+  --th-font-display: var(--font-display);
+  --th-font-hud: var(--font-hud);
+  --th-font-body: var(--font-body);
+
+  --chamfer-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  --chamfer-md: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --chamfer-skew: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  --chamfer-right: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  --chamfer-left: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.team-badge-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.team-badge-img {
+  display: block;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
