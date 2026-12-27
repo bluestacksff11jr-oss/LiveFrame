@@ -473,6 +473,14 @@ body.bg-checker {
   background: linear-gradient(90deg, rgba(48, 30, 4, 0.96), rgba(16, 19, 26, 0.92));
   border-left-color: #ffaa00;
 }
+.alert-card.kind-kill {
+  background: linear-gradient(270deg, rgba(52, 10, 18, 0.96), rgba(16, 18, 26, 0.92));
+  border-right-color: #ff2e44;
+}
+#layer-alerts.align-left .alert-card.kind-kill {
+  background: linear-gradient(90deg, rgba(52, 10, 18, 0.96), rgba(16, 18, 26, 0.92));
+  border-left-color: #ff2e44;
+}
 .alert-card.kind-wiped {
   background: linear-gradient(270deg, rgba(48, 8, 15, 0.96), rgba(15, 17, 24, 0.92));
   border-right-color: var(--ff-danger);
@@ -486,7 +494,12 @@ body.bg-checker {
   border-right-color: var(--ff-accent);
 }
 .alert-card.kind-firstblood {
+  background: linear-gradient(270deg, rgba(56, 24, 4, 0.96), rgba(16, 18, 26, 0.92));
   border-right-color: #ff6b00;
+}
+#layer-alerts.align-left .alert-card.kind-firstblood {
+  background: linear-gradient(90deg, rgba(56, 24, 4, 0.96), rgba(16, 18, 26, 0.92));
+  border-left-color: #ff6b00;
 }
 
 .alert-badge {

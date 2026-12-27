@@ -540,6 +540,15 @@ function renderLivePanel() {
             teamColor: '#ff2e44',
           });
         }
+      } else if (prev !== 'eliminated' && status === 'eliminated' && autoAlerts) {
+        sync.sendAlert({
+          kind: 'kill',
+          title: `ELIMINATED • ${player.ign}`,
+          subtitle: `${team.name} (${aliveLeft} left)`,
+          teamTag: 'OUT',
+          teamColor: '#ff2e44',
+          durationMs: 3600,
+        });
       } else if (prev === 'eliminated' && status !== 'eliminated' && team.placement > 1) {
         team.placement = 0;
       } else if (prev !== 'knocked' && status === 'knocked' && autoAlerts) {
@@ -572,10 +581,10 @@ function renderLivePanel() {
         const isFirstBlood = prevTotalKills === 0;
         sync.sendAlert({
           kind: isFirstBlood ? 'firstblood' : 'kill',
-          title: isFirstBlood ? `FIRST BLOOD • ${player.ign}` : `${player.ign} (${player.kills}K)`,
-          subtitle: `${team.name} scored an elimination`,
-          teamTag: team.tag,
-          teamColor: team.color,
+          title: isFirstBlood ? `FIRST BLOOD • ${player.ign}` : `KILL • ${player.ign} (${player.kills}K)`,
+          subtitle: `${team.name} scored a kill`,
+          teamTag: isFirstBlood ? 'FB' : 'KILL',
+          teamColor: isFirstBlood ? '#ff6b00' : '#ff2e44',
           durationMs: 3600,
         });
       }
