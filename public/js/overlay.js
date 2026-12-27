@@ -454,22 +454,51 @@ function computeFacecamLayout(state) {
   };
 }
 
-function syncHudCoordination(state, fcVisible, layout) {
-  // Keep Kill Alerts clear of side board (when on left) and top-left facecam
-  if (el.alerts) {
-    let alertsLeft = '';
-    let alertsTop = '';
-    if (layout.sideBoardOn && layout.sbOnLeft) {
-      alertsLeft = `${layout.edgePadX + layout.sbWidth + 20}px`;
-      if (fcVisible && layout.corner === 'top-left') {
-        alertsTop = `${layout.topPad + layout.size + 18}px`;
-      }
-    } else if (fcVisible && layout.corner === 'top-left') {
-      alertsLeft = `${layout.padX + layout.size + 20}px`;
-    }
-    el.alerts.style.left = alertsLeft;
-    el.alerts.style.top = alertsTop;
+function positionAlertsBelowSideBoard(state) {
+  if (!el.alerts) return;
+  const sbOn = shouldShowLayer('sideBoard', state)
+    && !(MODE === 'master' && state.tournament?.mode === 'CS' && state.overlay?.layers?.clashSquad);
+  const sbLeft = state.overlay?.sideBoardPosition === 'left';
+  const sbScale = Math.min(Math.max(Number(state.overlay?.boardScale) || 1, 0.72), 1.25);
+  const sbWidth = Math.round(318 * sbScale);
+
+  el.alerts.classList.toggle('align-left', Boolean(sbOn && sbLeft));
+  el.alerts.classList.toggle('align-right', !(sbOn && sbLeft));
+
+  let sbBottom = 118;
+  if (sbOn && el.sideBoard) {
+    const sbWrap = el.sideBoard.querySelector('.sb-wrap');
+    const rawH = sbWrap ? sbWrap.offsetHeight : 0;
+    const sbHeight = rawH > 0 ? Math.round(rawH * sbScale) : Math.round(520 * sbScale);
+    sbBottom = 118 + sbHeight;
   }
+
+  const badgeOn = shouldShowLayer('mapBadge', state) && !shouldShowLayer('brb', state);
+  const tickerOn = shouldShowLayer('ticker', state);
+  const badgeBottomOffset = tickerOn ? 56 : 24;
+  const badgeH = (badgeOn && el.mapBadge && el.mapBadge.offsetHeight > 0) ? el.mapBadge.offsetHeight : (badgeOn ? 44 : 0);
+  const gapBottom = badgeOn ? (1080 - badgeBottomOffset - badgeH) : (tickerOn ? 1080 - 56 : 1080 - 24);
+
+  const gapTop = sbBottom + 10;
+  const gapEnd = gapBottom - 10;
+  const gapHeight = Math.max(84, gapEnd - gapTop);
+
+  el.alerts.style.top = `${Math.min(gapTop, Math.max(118, gapEnd - gapHeight))}px`;
+  el.alerts.style.height = `${gapHeight}px`;
+  el.alerts.style.bottom = 'auto';
+
+  if (sbOn && sbLeft) {
+    el.alerts.style.left = '32px';
+    el.alerts.style.right = 'auto';
+  } else {
+    el.alerts.style.left = 'auto';
+    el.alerts.style.right = '32px';
+  }
+  el.alerts.style.width = `${sbWidth}px`;
+}
+
+function syncHudCoordination(state, fcVisible, layout) {
+  positionAlertsBelowSideBoard(state);
 
   // Keep Lower-Third clear of bottom-left facecam
   if (el.lowerThird) {
@@ -480,15 +509,17 @@ function syncHudCoordination(state, fcVisible, layout) {
     }
   }
 
-  // Keep Map/Sponsor Badge clear of bottom-right facecam (moves cleanly to bottom-left)
+  // Keep Bottom-Right Match # & Map Name Badge clear of ticker and bottom-right facecam
   if (el.mapBadge) {
+    const tickerOn = shouldShowLayer('ticker', state);
+    el.mapBadge.style.bottom = tickerOn ? '56px' : '24px';
     if (fcVisible && layout.corner === 'bottom-right') {
       el.mapBadge.style.right = 'auto';
       el.mapBadge.style.left = `${layout.edgePadX}px`;
       el.mapBadge.classList.add('flipped-left');
     } else {
-      el.mapBadge.style.right = '';
-      el.mapBadge.style.left = '';
+      el.mapBadge.style.right = '32px';
+      el.mapBadge.style.left = 'auto';
       el.mapBadge.classList.remove('flipped-left');
     }
   }
@@ -661,8 +692,17 @@ function renderMapBadge(state) {
   const show = shouldShowLayer('mapBadge', state) && !shouldShowLayer('brb', state);
   setVisible(el.mapBadge, show);
   if (!show) return;
+  const m = state.match || {};
+  const t = state.tournament || {};
+  const matchNum = String(m.number || 1).padStart(2, '0');
+  const totalMatches = String(t.totalMatches || 6).padStart(2, '0');
+  const mapName = String(m.map || 'BERMUDA').toUpperCase();
   el.mapBadge.innerHTML = `
-    <div class="map-badge">${escapeHtml(state.tournament?.shortName || 'FFWC')} <strong>${escapeHtml(state.tournament?.sponsorText || 'LIVEFRAME.OBS STUDIO')}</strong></div>
+    <div class="map-badge">
+      <span class="mb-match">MATCH <strong>${matchNum}</strong><span class="mb-sep">/ ${totalMatches}</span></span>
+      <span class="mb-divider" aria-hidden="true"></span>
+      <span class="mb-map">${escapeHtml(mapName)}</span>
+    </div>
   `;
 }
 
@@ -2606,12 +2646,13 @@ function renderAll(state) {
 // Transient Animated Kill / Wipe / Booyah Alerts
 function showAlert(alert) {
   if (!currentState || !shouldShowLayer('killFeed', currentState)) return;
+  positionAlertsBelowSideBoard(currentState);
   const kind = alert.kind || 'kill';
   const card = document.createElement('div');
   card.className = `alert-card kind-${escapeHtml(kind)}`;
   card.style.setProperty('--al-color', alert.teamColor || '#ffaa00');
 
-  const badgeText = alert.teamTag || (kind === 'wiped' ? 'OUT' : kind === 'booyah' ? 'WIN' : 'KILL');
+  const badgeText = alert.teamTag || (kind === 'knock' ? 'KNK' : kind === 'wiped' ? 'OUT' : kind === 'booyah' ? 'WIN' : 'KILL');
   card.innerHTML = `
     <div class="alert-badge">${escapeHtml(badgeText)}</div>
     <div class="alert-body">
@@ -2622,8 +2663,8 @@ function showAlert(alert) {
 
   el.alerts.prepend(card);
 
-  // Keep max 3 stacked alerts
-  while (el.alerts.children.length > 3) {
+  // Keep max 2 compact stacked alerts cleanly below the teams & points board
+  while (el.alerts.children.length > 2) {
     el.alerts.lastElementChild.remove();
   }
 

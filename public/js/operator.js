@@ -542,6 +542,15 @@ function renderLivePanel() {
         }
       } else if (prev === 'eliminated' && status !== 'eliminated' && team.placement > 1) {
         team.placement = 0;
+      } else if (prev !== 'knocked' && status === 'knocked' && autoAlerts) {
+        sync.sendAlert({
+          kind: 'knock',
+          title: `KNOCKED • ${player.ign}`,
+          subtitle: `${team.name} (${aliveLeft} up)`,
+          teamTag: 'KNK',
+          teamColor: '#ffaa00',
+          durationMs: 3600,
+        });
       }
       commitChange();
     });

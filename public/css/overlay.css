@@ -431,52 +431,74 @@ body.bg-checker {
   vertical-align: middle;
 }
 
-/* ================= LIVE KILL / ELIMINATION ALERT FEED ================= */
+/* ================= LIVE KILL / KNOCK / ELIMINATION ALERT FEED ================= */
 #layer-alerts {
-  top: 120px;
-  left: 32px;
-  width: 440px;
+  top: 660px;
+  right: 32px;
+  left: auto;
+  width: 318px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  overflow: hidden;
   z-index: 40;
 }
 
 .alert-card {
   display: flex;
   align-items: stretch;
-  background: linear-gradient(90deg, rgba(10, 14, 20, 0.96), rgba(18, 22, 30, 0.9));
-  border-left: 5px solid var(--al-color, var(--ff-accent));
-  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(270deg, rgba(10, 14, 20, 0.96), rgba(18, 22, 30, 0.92));
+  border-right: 4px solid var(--al-color, var(--ff-accent));
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   overflow: hidden;
-  animation: alertSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: alertSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#layer-alerts.align-left .alert-card {
+  background: linear-gradient(90deg, rgba(10, 14, 20, 0.96), rgba(18, 22, 30, 0.92));
+  border-right: none;
+  border-left: 4px solid var(--al-color, var(--ff-accent));
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
 }
 .alert-card.exiting {
-  animation: alertSlideOut 0.32s ease forwards;
+  animation: alertSlideOut 0.3s ease forwards;
 }
 
+.alert-card.kind-knock {
+  background: linear-gradient(270deg, rgba(48, 30, 4, 0.96), rgba(16, 19, 26, 0.92));
+  border-right-color: #ffaa00;
+}
+#layer-alerts.align-left .alert-card.kind-knock {
+  background: linear-gradient(90deg, rgba(48, 30, 4, 0.96), rgba(16, 19, 26, 0.92));
+  border-left-color: #ffaa00;
+}
 .alert-card.kind-wiped {
+  background: linear-gradient(270deg, rgba(48, 8, 15, 0.96), rgba(15, 17, 24, 0.92));
+  border-right-color: var(--ff-danger);
+}
+#layer-alerts.align-left .alert-card.kind-wiped {
   background: linear-gradient(90deg, rgba(48, 8, 15, 0.96), rgba(15, 17, 24, 0.92));
   border-left-color: var(--ff-danger);
 }
 .alert-card.kind-booyah {
-  background: linear-gradient(90deg, rgba(58, 38, 4, 0.97), rgba(16, 18, 24, 0.94));
-  border-left-color: var(--ff-accent);
+  background: linear-gradient(270deg, rgba(58, 38, 4, 0.97), rgba(16, 18, 24, 0.94));
+  border-right-color: var(--ff-accent);
 }
 .alert-card.kind-firstblood {
-  border-left-color: #ff6b00;
+  border-right-color: #ff6b00;
 }
 
 .alert-badge {
-  width: 68px;
+  width: 58px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.06);
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 19px;
   font-weight: 700;
   color: var(--al-color, var(--ff-accent));
   letter-spacing: 0.6px;
@@ -2334,27 +2356,48 @@ body.bg-checker {
   color: var(--ff-text-muted);
 }
 
-/* Map Badge (floating bottom right above ticker) */
+/* Bottom-right Match # & Map Name Badge */
 #layer-mapbadge {
-  bottom: 56px;
+  bottom: 24px;
   right: 32px;
-  z-index: 18;
+  z-index: 22;
 }
 .map-badge {
-  background: rgba(9, 13, 19, 0.88);
-  padding: 6px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(9, 13, 19, 0.92);
+  padding: 9px 18px 9px 22px;
   border-right: 4px solid var(--ff-accent);
-  clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
   font-family: var(--font-hud);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.6px;
   color: var(--ff-text-muted);
   text-transform: uppercase;
 }
-.map-badge strong {
+.map-badge .mb-match strong {
   color: #fff;
-  margin-left: 6px;
+  font-size: 17px;
+  margin-left: 4px;
+}
+.map-badge .mb-sep {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 13px;
+  margin-left: 3px;
+}
+.map-badge .mb-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.22);
+}
+.map-badge .mb-map {
+  color: var(--ff-accent);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
 }
 
 /* ================= EXTENSIBLE CUSTOM SCENE PRIMITIVES ================= */
