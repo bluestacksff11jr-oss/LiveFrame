@@ -1,0 +1,6 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  # Syntax-checks the scripts; the pages in public/ are published as they are.
+  command = "npm run build"
+  publish = "public"
