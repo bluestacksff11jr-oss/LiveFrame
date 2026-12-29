@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LiveFrame.OBS Studio · Operator</title>
   <meta name="description" content="LiveFrame.OBS Studio operator console synced in real time to OBS Studio Browser Source overlays." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/studio.css" />
 </head>
@@ -77,7 +78,7 @@
         <div class="op-actions">
           <button id="btn-undo" class="btn btn-ghost" type="button" title="Undo last live change (Ctrl+Z)">Undo</button>
           <button id="btn-push-live" class="btn btn-live" type="button" title="Push staged changes live (P)">Push Live</button>
-          <a href="/overlay" target="_blank" rel="noopener" class="btn btn-primary">Open Overlay</a>
+          <a href="/overlay" target="_blank" rel="noopener" class="btn btn-primary btn-sheen">Open Overlay</a>
         </div>
       </header>
 
@@ -183,6 +184,7 @@
 
   <div id="toast-container"></div>
 
+  <script type="module" src="/js/fx.js"></script>
   <script type="module" src="/js/operator.js"></script>
 </body>
 </html>

@@ -1,55 +1,76 @@
-/* LiveFrame.OBS Studio — Liquid Glass Design Tokens */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap');
+/* LiveFrame.OBS Studio — Maroon, Charcoal Grey & Gold Glass Tokens */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap');
 
 :root {
-  /* Liquid Glass Studio Palette */
-  --ui-bg: #050812;
-  --ui-glass: rgba(16, 23, 40, 0.56);
-  --ui-glass-strong: rgba(14, 20, 36, 0.72);
-  --ui-glass-soft: rgba(255, 255, 255, 0.045);
-  --ui-glass-hover: rgba(255, 255, 255, 0.09);
-  --ui-glass-active: rgba(255, 255, 255, 0.13);
+  /* Maroon Red, Charcoal Grey & Champagne Gold Palette */
+  --ui-bg: #100c0e;
+  --ui-bg-alt: #18171b;
+  --ui-glass: rgba(29, 20, 24, 0.56);
+  --ui-glass-strong: rgba(24, 16, 20, 0.78);
+  --ui-glass-soft: rgba(255, 236, 199, 0.04);
+  --ui-glass-hover: rgba(212, 175, 55, 0.1);
+  --ui-glass-active: rgba(143, 29, 47, 0.34);
 
-  --ui-sidebar: rgba(10, 15, 29, 0.54);
-  --ui-surface: rgba(18, 26, 46, 0.52);
-  --ui-surface-2: rgba(255, 255, 255, 0.06);
-  --ui-surface-hover: rgba(255, 255, 255, 0.11);
+  --ui-sidebar: rgba(20, 15, 18, 0.64);
+  --ui-surface: rgba(31, 24, 28, 0.58);
+  --ui-surface-2: rgba(255, 244, 224, 0.055);
+  --ui-surface-hover: rgba(212, 175, 55, 0.11);
 
-  --ui-border: rgba(255, 255, 255, 0.1);
-  --ui-border-strong: rgba(255, 255, 255, 0.18);
-  --ui-specular: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
-  --ui-specular-strong: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  --ui-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), 0 2px 8px rgba(0, 0, 0, 0.2);
-  --ui-blur: blur(26px) saturate(165%);
-  --ui-blur-sm: blur(16px) saturate(150%);
+  /* Brand Palette Primitives */
+  --maroon-deep: #3d0c16;
+  --maroon: #6e1423;
+  --maroon-bright: #8f1d2f;
+  --maroon-glow: rgba(143, 29, 47, 0.42);
 
-  --ui-text: #f4f7fb;
-  --ui-text-secondary: rgba(226, 232, 245, 0.72);
-  --ui-text-muted: rgba(190, 204, 228, 0.52);
+  --grey-obsidian: #121215;
+  --grey-charcoal: #1e1f24;
+  --grey-slate: #2d2f36;
+  --grey-silver: #a4a7b0;
 
-  /* Liquid Azure -> Iris Accent */
-  --ui-accent: #38bdf8;
-  --ui-accent-2: #818cf8;
-  --ui-accent-grad: linear-gradient(135deg, #38bdf8 0%, #60a5fa 48%, #818cf8 100%);
-  --ui-accent-hover: linear-gradient(135deg, #5ccbfa 0%, #7bb5fc 48%, #98a2fa 100%);
-  --ui-accent-soft: rgba(56, 189, 248, 0.15);
-  --ui-on-accent: #04101f;
+  --gold-deep: #a88424;
+  --gold: #d4af37;
+  --gold-bright: #f0cb62;
+  --gold-pale: #f7e7b4;
+  --gold-glow: rgba(212, 175, 55, 0.34);
 
-  --ui-live: #34d399;
-  --ui-live-grad: linear-gradient(135deg, #34d399 0%, #2dd4bf 100%);
+  --ui-border: rgba(212, 175, 55, 0.16);
+  --ui-border-strong: rgba(212, 175, 55, 0.32);
+  --ui-border-grey: rgba(164, 167, 176, 0.16);
+  --ui-specular: inset 0 1px 0 rgba(247, 231, 180, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --ui-specular-strong: inset 0 1px 0 rgba(247, 231, 180, 0.34), inset 0 -1px 0 rgba(143, 29, 47, 0.22);
+  --ui-shadow: 0 18px 46px rgba(0, 0, 0, 0.46), 0 4px 14px rgba(24, 6, 10, 0.36);
+  --ui-blur: blur(24px) saturate(155%);
+  --ui-blur-sm: blur(15px) saturate(145%);
+
+  --ui-text: #f7f3ee;
+  --ui-text-secondary: rgba(226, 222, 218, 0.78);
+  --ui-text-muted: rgba(176, 172, 172, 0.58);
+
+  /* Primary Gold -> Warm Amber-Bronze Accent */
+  --ui-accent: #d4af37;
+  --ui-accent-2: #8f1d2f;
+  --ui-accent-grad: linear-gradient(135deg, #f0cb62 0%, #d4af37 52%, #a88424 100%);
+  --ui-accent-hover: linear-gradient(135deg, #f8da80 0%, #e4c14e 52%, #bf982e 100%);
+  --ui-accent-maroon-grad: linear-gradient(135deg, #8f1d2f 0%, #6e1423 58%, #4a0e1b 100%);
+  --ui-accent-soft: rgba(212, 175, 55, 0.16);
+  --ui-on-accent: #180e08;
+
+  /* Semantic Broadcast States */
+  --ui-live: #d4af37;
+  --ui-live-grad: linear-gradient(135deg, #34d399 0%, #10b981 100%);
   --ui-live-soft: rgba(52, 211, 153, 0.15);
-  --ui-warn: #fbbf24;
-  --ui-warn-soft: rgba(251, 191, 36, 0.14);
-  --ui-danger: #fb7185;
-  --ui-danger-soft: rgba(251, 113, 133, 0.16);
-  --ui-info: #38bdf8;
+  --ui-warn: #f0cb62;
+  --ui-warn-soft: rgba(240, 203, 98, 0.15);
+  --ui-danger: #e14962;
+  --ui-danger-soft: rgba(185, 38, 61, 0.24);
+  --ui-info: #c8ccd6;
 
   /* Studio UI Typography (2+1 Rule) */
   --ui-font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-  --ui-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ui-font-body: 'Manrope', system-ui, -apple-system, sans-serif;
   --ui-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Smooth Liquid Radii & Motion */
+  /* Smooth Sculpted Radii & Motion */
   --r-sm: 10px;
   --r-md: 15px;
   --r-lg: 22px;
@@ -61,8 +82,8 @@
   --ff-bg-panel: var(--ui-surface);
   --ff-bg-elevated: var(--ui-surface-2);
   --ff-bg-card: var(--ui-surface-2);
-  --ff-bg-plate: rgba(9, 13, 19, 0.9);
-  --ff-bg-plate-soft: rgba(14, 19, 27, 0.82);
+  --ff-bg-plate: rgba(16, 12, 14, 0.92);
+  --ff-bg-plate-soft: rgba(26, 18, 22, 0.85);
 
   --ff-border: var(--ui-border);
   --ff-border-strong: var(--ui-border-strong);
@@ -71,37 +92,37 @@
   --ff-text-muted: var(--ui-text-secondary);
   --ff-text-dim: var(--ui-text-muted);
 
-  --ff-accent: #38bdf8;
-  --ff-accent-hot: #818cf8;
-  --ff-accent-soft: rgba(56, 189, 248, 0.15);
-  --ff-danger: #fb7185;
-  --ff-danger-soft: rgba(251, 113, 133, 0.15);
+  --ff-accent: #f0cb62;
+  --ff-accent-hot: #8f1d2f;
+  --ff-accent-soft: rgba(212, 175, 55, 0.16);
+  --ff-danger: #e14962;
+  --ff-danger-soft: rgba(185, 38, 61, 0.22);
   --ff-alive: #34d399;
   --ff-alive-soft: rgba(52, 211, 153, 0.15);
-  --ff-knocked: #fbbf24;
-  --ff-info: #38bdf8;
+  --ff-knocked: #f0cb62;
+  --ff-info: #c8ccd6;
 
   /* Broadcast Overlay Fonts (kept intact for /overlay) */
   --font-display: 'Teko', 'Rajdhani', 'Arial Narrow', sans-serif;
-  --font-hud: 'Rajdhani', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-hud: 'Rajdhani', 'Manrope', system-ui, sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
 
   /* Active Theme Tokens (populated dynamically from state.theme on /overlay) */
-  --th-bg: #070a0e;
-  --th-surface: #0e131a;
-  --th-surface-soft: #141b24;
-  --th-border: rgba(255, 255, 255, 0.1);
-  --th-border-strong: rgba(255, 255, 255, 0.2);
-  --th-text: #f3f6fa;
-  --th-text-muted: #98a4b5;
-  --th-text-dim: #627084;
-  --th-accent: #ffaa00;
-  --th-accent-hot: #ff6b00;
-  --th-danger: #ff2e44;
+  --th-bg: #0f0b0d;
+  --th-surface: #1b1619;
+  --th-surface-soft: #262024;
+  --th-border: rgba(212, 175, 55, 0.18);
+  --th-border-strong: rgba(212, 175, 55, 0.34);
+  --th-text: #f7f3ee;
+  --th-text-muted: #aba8ac;
+  --th-text-dim: #737077;
+  --th-accent: #d4af37;
+  --th-accent-hot: #8f1d2f;
+  --th-danger: #e14962;
   --th-alive: #10d98c;
-  --th-knocked: #ff9d00;
-  --th-info: #00c8f8;
-  --th-on-accent: #0b0e12;
+  --th-knocked: #f0cb62;
+  --th-info: #c8ccd6;
+  --th-on-accent: #180e08;
   --th-font-display: var(--font-display);
   --th-font-hud: var(--font-hud);
   --th-font-body: var(--font-body);

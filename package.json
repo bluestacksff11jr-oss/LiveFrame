@@ -9,7 +9,7 @@
     "dev": "node server.js",
     "build": "npm run check",
     "lint": "npm run check",
-    "check": "node --check server.js && node --check public/js/shared.js && node --check public/js/ws-client.js && node --check public/js/rtc-live.js && node --check public/js/obs-client.js && node --check public/js/scene-transition.js && node --check public/js/overlay.js && node --check public/js/operator.js"
+    "check": "node --check server.js && node --check public/js/shared.js && node --check public/js/ws-client.js && node --check public/js/rtc-live.js && node --check public/js/obs-client.js && node --check public/js/scene-transition.js && node --check public/js/overlay.js && node --check public/js/operator.js && node --check public/js/fx.js"
   },
   "dependencies": {
     "express": "^5.1.0",

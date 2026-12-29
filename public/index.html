@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LiveFrame.OBS Studio</title>
   <meta name="description" content="Clean live broadcast overlay studio for OBS Studio with an operator control workspace, imported MP4/JPG banners, countdown screens, and real-time sync." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/studio.css" />
 </head>
@@ -12,23 +13,24 @@
   <header class="hub-header">
     <a href="/" class="hub-brand">LiveFrame.OBS Studio</a>
     <nav class="hub-nav" aria-label="Primary">
+      <a href="#scenes">Scenes</a>
       <a href="#workflow">Workflow</a>
       <a href="#links">Overlay Links</a>
       <a href="#obs-settings">OBS Settings</a>
     </nav>
-    <a href="/operator" class="btn btn-primary">Open Studio</a>
+    <a href="/operator" class="btn btn-primary btn-sheen">Open Studio</a>
   </header>
 
   <main class="hub-wrap">
-    <section class="hub-hero">
+    <section class="hub-hero fade-rise">
       <div class="hub-hero-copy">
-        <div class="hub-kicker">Broadcast Overlay Workspace</div>
+        <div class="hub-kicker">Maroon &amp; Gold Broadcast Suite</div>
         <h1 class="hub-h1">Run clean live overlays in OBS without clutter</h1>
         <p class="hub-lead">
           Manage matches, scores, your official logo, and MP4/JPG banners privately in the operator console while OBS Studio displays a crisp, transparent 1920&times;1080 broadcast layer.
         </p>
         <div class="hub-cta-row">
-          <a href="/operator" class="btn btn-primary">Open Studio</a>
+          <a href="/operator" class="btn btn-primary btn-sheen">Open Studio</a>
           <a href="/overlay" target="_blank" rel="noopener" class="btn">Open Overlay</a>
         </div>
         <div id="hub-status" class="hub-meta-strip"></div>
@@ -39,14 +41,78 @@
       </div>
     </section>
 
-    <section class="hub-section" id="workflow">
+    <section class="hub-section fade-rise" id="scenes">
+      <div class="hub-section-head">
+        <div>
+          <h2 class="hub-section-title">Broadcast scenes</h2>
+          <p class="hub-section-sub">Clean, transparent layouts ready for OBS Studio. Click any scene to open it live.</p>
+        </div>
+        <div class="scene-slider-controls">
+          <button class="btn btn-sm" type="button" data-scene-prev aria-label="Scroll scenes left">&larr;</button>
+          <button class="btn btn-sm" type="button" data-scene-next aria-label="Scroll scenes right">&rarr;</button>
+        </div>
+      </div>
+
+      <div class="scene-grid-track" data-scene-track>
+        <a class="scene-card" href="/overlay?mode=hud" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_broadcast_bg_1798358856797.jpg" alt="In-Match HUD broadcast scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">01 · LIVE HUD</div>
+            <div class="scene-card-title">In-Match HUD</div>
+            <div class="scene-card-desc">Top bar, standings board, knock/kill alerts, and bottom-right map badge.</div>
+          </div>
+        </a>
+        <a class="scene-card" href="/overlay?mode=starting" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_character_amber_1798358745154.jpg" alt="Starting Soon broadcast scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">02 · PRE-SHOW</div>
+            <div class="scene-card-title">Starting Soon</div>
+            <div class="scene-card-desc">Hero character art, countdown timer, and sponsor ticker before drop.</div>
+          </div>
+        </a>
+        <a class="scene-card" href="/overlay?mode=caster2" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_broadcast_bg_1798358856797.jpg" alt="Caster Desk broadcast scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">03 · DESK</div>
+            <div class="scene-card-title">Caster Desk</div>
+            <div class="scene-card-desc">Live WebRTC camera cutouts for solo or duo analysts.</div>
+          </div>
+        </a>
+        <a class="scene-card" href="/overlay?mode=mapview" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_scenery_twilight_1798358892216.jpg" alt="Map View broadcast scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">04 · TACTICAL</div>
+            <div class="scene-card-title">Map View</div>
+            <div class="scene-card-desc">Live observer screen capture alongside caster commentary.</div>
+          </div>
+        </a>
+        <a class="scene-card" href="/overlay?mode=slotlist" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_poster_bg_1798358805188.jpg" alt="Slot List broadcast scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">05 · LINEUP</div>
+            <div class="scene-card-title">Slot List</div>
+            <div class="scene-card-desc">12-team lobby poster reveal paired with a live host frame.</div>
+          </div>
+        </a>
+        <a class="scene-card" href="/overlay?mode=standings" target="_blank" rel="noopener">
+          <img src="/assets/showcase/esports_poster_bg_1798358805188.jpg" alt="Standings and Booyah scene" />
+          <div class="scene-card-body">
+            <div class="scene-card-kicker">06 · RESULTS</div>
+            <div class="scene-card-title">Standings &amp; Booyah</div>
+            <div class="scene-card-desc">Auto-tallied points, MVP spotlight, and champion graphics.</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section class="hub-section fade-rise" id="workflow">
       <h2 class="hub-section-title">How it works</h2>
-      <p class="hub-section-sub">Three simple steps to go live with transparent overlays and custom banners.</p>
+      <p class="hub-section-sub" style="margin-bottom:26px;">Three simple steps to go live with transparent overlays and custom banners.</p>
       <div class="hub-steps">
         <div class="step-item">
           <div class="step-num">01</div>
           <h3>Set up your studio</h3>
-          <p>Open <code>/operator</code> on your second screen or phone. Upload your official logo and any MP4 or JPG banners under Banners &amp; Media.</p>
+          <p>Open <code>/operator</code> on your second screen or phone. Upload your official logo, team logos, player logos, and MP4 or JPG banners under Banners &amp; Media.</p>
         </div>
         <div class="step-item">
           <div class="step-num">02</div>
@@ -56,20 +122,20 @@
         <div class="step-item">
           <div class="step-num">03</div>
           <h3>Switch live or staged</h3>
-          <p>Update scores, countdowns, and banners in Live mode for instant changes, or switch to Staged to prepare edits and press <span class="kbd">P</span> when ready.</p>
+          <p>Update scores, zone phases, and banners in Live mode for instant changes, or switch to Staged to prepare edits and press <span class="kbd">P</span> when ready.</p>
         </div>
       </div>
     </section>
 
-    <section class="hub-section" id="links">
+    <section class="hub-section fade-rise" id="links">
       <h2 class="hub-section-title">OBS Browser Source links</h2>
-      <p class="hub-section-sub">Use the Master Overlay for everything, or add individual scenes separately.</p>
+      <p class="hub-section-sub" style="margin-bottom:20px;">Use the Master Overlay for everything, or add individual scenes separately.</p>
       <div id="hub-urls"></div>
     </section>
 
-    <section class="hub-section" id="obs-settings">
+    <section class="hub-section fade-rise" id="obs-settings">
       <h2 class="hub-section-title">Recommended OBS settings</h2>
-      <p class="hub-section-sub">Apply these settings to each Browser source for crisp, flicker-free playback.</p>
+      <p class="hub-section-sub" style="margin-bottom:22px;">Apply these settings to each Browser source for crisp, flicker-free playback.</p>
       <div class="spec-row">
         <div class="spec-item">
           <strong>1920 &times; 1080</strong>
@@ -98,6 +164,7 @@
 
   <div id="toast-container"></div>
 
+  <script type="module" src="/js/fx.js"></script>
   <script type="module">
     const origin = window.location.origin;
     const links = [

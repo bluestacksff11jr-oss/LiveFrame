@@ -3,6 +3,7 @@
 
 import { StudioSyncClient } from './ws-client.js';
 import { OBSClient } from './obs-client.js';
+import { animateTitleSwap } from './fx.js';
 import {
   MAPS,
   ZONE_PHASES,
@@ -1701,7 +1702,7 @@ function renderObsPanel() {
   el.innerHTML = `
     <div class="card">
       <div class="card-title">Your 2 Broadcast URLs <span class="meta">Controls separate · Everything else in one URL</span></div>
-      <div class="url-row" style="border-color:rgba(56,189,248,0.35);background:rgba(56,189,248,0.06);">
+      <div class="url-row" style="border-color:rgba(212,175,55,0.38);background:rgba(110,20,35,0.18);">
         <div class="url-info">
           <div class="url-name">1. Overlay Controls Only (Private)</div>
           <span class="url-code">${escapeHtml(controlsUrl)}</span>
@@ -1710,7 +1711,7 @@ function renderObsPanel() {
           <button class="btn btn-sm" data-copy-url="${escapeHtml(controlsUrl)}" type="button">Copy URL</button>
         </div>
       </div>
-      <div class="url-row" style="border-color:rgba(255,170,0,0.45);background:rgba(255,170,0,0.08);">
+      <div class="url-row" style="border-color:rgba(240,203,98,0.48);background:rgba(212,175,55,0.1);">
         <div class="url-info">
           <div class="url-name">2. All-in-One Broadcast + Casters Join (OBS &amp; Casters)</div>
           <span class="url-code">${escapeHtml(allInOneUrl)}</span>
@@ -1751,11 +1752,11 @@ function renderObsPanel() {
 
     <div class="card">
       <div class="card-title">Optional Separate OBS Source URLs <span class="meta">Width: 1920 • Height: 1080 • Transparent by default</span></div>
-      <div style="margin-bottom:12px;padding:10px 14px;background:rgba(255,170,0,0.08);border:1px solid rgba(255,170,0,0.32);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);line-height:1.45;">
+      <div style="margin-bottom:12px;padding:10px 14px;background:rgba(110,20,35,0.24);border:1px solid rgba(212,175,55,0.34);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);line-height:1.45;">
         <strong style="color:var(--ff-accent);">Local OBS webcam / map fallback (optional):</strong>
         If you ever want to use a local OBS <strong>Video Capture Device</strong> or <strong>Game Capture</strong> instead of the built-in live join, put the Browser Source <strong>on top</strong> in OBS and your live camera/map <strong>underneath it</strong>. Empty cutouts stay 100% transparent.
       </div>
-      ${healthInfo.lanUrls?.length ? `<div style="margin-bottom:12px;padding:10px 14px;background:rgba(52,211,153,0.09);border:1px solid rgba(52,211,153,0.28);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);">LAN Controls: <code style="color:#6ee7b7">${escapeHtml(healthInfo.lanUrls[0])}/operator</code> &nbsp;·&nbsp; LAN Broadcast + Casters: <code style="color:#7dd3fc">${escapeHtml(healthInfo.lanUrls[0])}/overlay</code></div>` : ''}
+      ${healthInfo.lanUrls?.length ? `<div style="margin-bottom:12px;padding:10px 14px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.32);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);">LAN Controls: <code style="color:#f7e7b4">${escapeHtml(healthInfo.lanUrls[0])}/operator</code> &nbsp;·&nbsp; LAN Broadcast + Casters: <code style="color:#f0cb62">${escapeHtml(healthInfo.lanUrls[0])}/overlay</code></div>` : ''}
       ${sources.map((s) => `
         <div class="url-row">
           <div class="url-info">
@@ -3923,7 +3924,9 @@ document.querySelectorAll('.op-tab').forEach((btn) => {
     document.querySelectorAll('.op-tab').forEach((b) => b.classList.toggle('active', b === btn));
     document.querySelectorAll('.op-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${activeTab}`));
     const titleEl = document.getElementById('op-section-title');
-    if (titleEl && btn.dataset.title) titleEl.textContent = btn.dataset.title;
+    if (titleEl && btn.dataset.title) {
+      animateTitleSwap(titleEl, btn.dataset.title);
+    }
     renderActivePanel();
   });
 });
