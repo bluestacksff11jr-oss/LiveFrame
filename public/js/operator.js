@@ -948,12 +948,12 @@ function renderGraphicsPanel() {
             </select>
           </div>
           <div class="field">
-            <label>Size: <span id="fc-size-val">${fc.size || 240} &times; ${fc.size || 240} px</span></label>
+            <label>Size: <span id="fc-size-val">${fc.size || 200} &times; ${fc.size || 200} px</span></label>
             <div style="display:flex;gap:6px;align-items:center;">
-              <input type="range" id="fc-size" min="160" max="420" step="10" value="${fc.size || 240}" style="flex:1;" />
-              <button class="btn btn-sm" data-fc-size="180" type="button">180</button>
-              <button class="btn btn-sm" data-fc-size="240" type="button">240</button>
-              <button class="btn btn-sm" data-fc-size="300" type="button">300</button>
+              <input type="range" id="fc-size" min="140" max="360" step="10" value="${fc.size || 200}" style="flex:1;" />
+              <button class="btn btn-sm" data-fc-size="160" type="button">160</button>
+              <button class="btn btn-sm" data-fc-size="200" type="button">200</button>
+              <button class="btn btn-sm" data-fc-size="260" type="button">260</button>
             </div>
           </div>
           <div class="field">
@@ -1143,7 +1143,7 @@ function renderGraphicsPanel() {
     commitChange({ reRender: false });
   });
   const applyFacecamSize = (val) => {
-    const clamped = Math.round(Math.min(420, Math.max(160, Number(val) || 240)));
+    const clamped = Math.round(Math.min(360, Math.max(140, Number(val) || 200)));
     fc.size = clamped;
     const slider = el.querySelector('#fc-size');
     if (slider) slider.value = String(clamped);
@@ -4240,9 +4240,9 @@ function renderRtcPeersCard() {
   if (!card) return;
   const allInOneUrl = `${window.location.origin}/overlay`;
   const slotLabels = {
-    casterA: 'Caster A · Solo / Duo Left / Slot Host',
-    casterB: 'Caster B · Duo Right',
-    facecam: 'Facecam · Gameplay Corner',
+    casterA: 'Caster A · Solo / Duo / Map / Table / Facecam',
+    casterB: 'Caster B · Duo / Map / Table / Facecam',
+    facecam: 'Facecam · Dedicated Gameplay Corner',
     map: 'Live Map · Screen Share',
     backstage: 'Backstage · Standby',
   };

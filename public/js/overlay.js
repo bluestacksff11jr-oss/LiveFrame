@@ -444,11 +444,11 @@ function computeFacecamLayout(state) {
   const fc = ov.facecam || {};
   const validCorners = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
   const corner = validCorners.includes(fc.corner) ? fc.corner : 'bottom-left';
-  const size = Math.round(Math.min(420, Math.max(160, Number(fc.size) || 240)));
+  const size = Math.round(Math.min(360, Math.max(140, Number(fc.size) || 200)));
   const casterCount = resolveFacecamCasterCount(fc);
   const gap = 6;
-  const width = casterCount === 2 ? Math.round(size * 0.92) : size;
-  const cellHeight = casterCount === 2 ? Math.round(size * 0.62) : size;
+  const width = size;
+  const cellHeight = casterCount === 2 ? Math.round(size * 0.58) : size;
   const height = casterCount === 2 ? (cellHeight * 2 + gap) : size;
   const isLeft = corner.endsWith('-left');
   const isTop = corner.startsWith('top-');
@@ -1000,6 +1000,18 @@ function renderStandings(state) {
   const tagB = wrap.querySelector('.st2-cam-tag-b');
   if (tagA) tagA.textContent = (stCasterMode === 'duo' ? c2.caster1Name : (c1.casterName || c2.caster1Name) || 'CASTER 1').trim();
   if (tagB) tagB.textContent = (c2.caster2Name || 'CASTER 2').trim();
+
+  // Keep Points Table caster preview guides matched pixel-for-pixel
+  const stCamAMeta = wrap.querySelector('.st2-cam-a .sc-live-hole-meta');
+  if (stCamAMeta) {
+    stCamAMeta.textContent = stCasterMode === 'duo'
+      ? 'X:56  Y:274  W:520  H:300 · Place live OBS source below'
+      : (showPosters ? 'X:242  Y:430  W:378  H:240 · Place live OBS source below' : 'X:56  Y:380  W:520  H:320 · Place live OBS source below');
+  }
+  const stCamBMeta = wrap.querySelector('.st2-cam-b .sc-live-hole-meta');
+  if (stCamBMeta) {
+    stCamBMeta.textContent = 'X:56  Y:594  W:520  H:300 · Place live OBS source below';
+  }
 
   const char1Url = showPosters ? sanitizeMediaUrl(
     st.char1Url
@@ -2458,12 +2470,12 @@ function renderMapViewScene(root, state, h) {
   const camAMeta = wrap.querySelector('.sc-mv-cam-a .sc-live-hole-meta');
   if (camAMeta) {
     camAMeta.textContent = casterMode === 'duo'
-      ? 'X:60  Y:75  W:910  H:388 · Place live OBS source below'
-      : (showPoster ? 'X:416  Y:195  W:556  H:560 · Place live OBS source below' : 'X:60  Y:135  W:910  H:680 · Place live OBS source below');
+      ? 'X:310  Y:103  W:640  H:360 · Place live OBS source below'
+      : (showPoster ? 'X:430  Y:310  W:520  H:294 · Place live OBS source below' : 'X:250  Y:270  W:700  H:394 · Place live OBS source below');
   }
   const camBMeta = wrap.querySelector('.sc-mv-cam-b .sc-live-hole-meta');
   if (camBMeta) {
-    camBMeta.textContent = 'X:60  Y:487  W:910  H:388 · Place live OBS source below';
+    camBMeta.textContent = 'X:310  Y:487  W:640  H:360 · Place live OBS source below';
   }
 
   // Caster name tags

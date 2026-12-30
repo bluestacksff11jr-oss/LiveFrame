@@ -348,7 +348,7 @@ export function createDefaultMapViewScene() {
 export function createDefaultFacecam() {
   return {
     corner: 'bottom-left', // 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
-    size: 240,             // compact px on 1920x1080 canvas (160..420)
+    size: 200,             // compact px on 1920x1080 canvas (140..360)
     casterMode: 'auto',    // 'auto' | '1' | '2'
     showNameTag: true,
     nameTag: 'CASTER',
@@ -451,7 +451,7 @@ export function ensureStateDefaults(candidate) {
     ...rawFacecam,
     corner: validCorners.includes(rawFacecam.corner) ? rawFacecam.corner : defFacecam.corner,
     size: Number.isFinite(Number(rawFacecam.size))
-      ? Math.round(Math.min(420, Math.max(160, Number(rawFacecam.size))))
+      ? Math.round(Math.min(360, Math.max(140, Number(rawFacecam.size))))
       : defFacecam.size,
     casterMode: validFcModes.includes(String(rawFacecam.casterMode)) ? String(rawFacecam.casterMode) : defFacecam.casterMode,
     showNameTag: rawFacecam.showNameTag !== false,

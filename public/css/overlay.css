@@ -878,50 +878,50 @@ body.bg-checker {
   font-size: 82px;
 }
 
-/* 1 caster without posters: tall clean cam beside points table */
+/* 1 caster without posters: clean 16:9 cam beside points table */
 .st2-scene.st-mode-solo .st2-cam-a {
   display: block;
-  left: 44px;
-  top: 238px;
-  width: 572px;
-  height: 808px;
+  left: 56px;
+  top: 380px;
+  width: 520px;
+  height: 320px;
 }
-/* 1 caster WITH poster: caster sits cleanly beside poster */
+/* 1 caster WITH poster: compact cam beside poster */
 .st2-scene.st-mode-solo.st-has-posters .st2-cam-a {
   left: 242px;
-  top: 330px;
+  top: 430px;
   width: 378px;
-  height: 520px;
+  height: 240px;
 }
 
-/* 2 casters: stacked vertically (upside and down), aligned with bottom of Points Table (y=1046) */
+/* 2 casters: compact 16:9 stacked vertically (upside and down) */
 .st2-scene.st-mode-duo .st2-cam-a {
   display: block;
-  left: 44px;
-  top: 238px;
-  width: 572px;
-  height: 392px;
+  left: 56px;
+  top: 274px;
+  width: 520px;
+  height: 300px;
 }
 .st2-scene.st-mode-duo .st2-cam-b {
   display: block;
-  left: 44px;
-  top: 654px;
-  width: 572px;
-  height: 392px;
+  left: 56px;
+  top: 594px;
+  width: 520px;
+  height: 300px;
 }
 
 /* Punch transparent OBS holes for active Points Table caster cams */
 .st2-scene.st-mode-solo .st2-bg {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V1046 H44 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V1046 H44 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M56 380 H576 V700 H56 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M56 380 H576 V700 H56 Z');
 }
 .st2-scene.st-mode-solo.st-has-posters .st2-bg {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 330 H620 V850 H242 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 330 H620 V850 H242 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 430 H620 V670 H242 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 430 H620 V670 H242 Z');
 }
 .st2-scene.st-mode-duo .st2-bg {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V630 H44 Z M44 654 H616 V1046 H44 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V630 H44 Z M44 654 H616 V1046 H44 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M56 274 H576 V574 H56 Z M56 594 H576 V894 H56 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M56 274 H576 V574 H56 Z M56 594 H576 V894 H56 Z');
 }
 
 /* Vertical side text running along right outer edge */
@@ -4409,68 +4409,68 @@ body.bg-checker {
 }
 .sc-mv-cam-tag {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
-  padding: 6px 14px;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 12px;
   background: rgba(12, 12, 15, 0.84);
   border-left: 3px solid var(--th-accent);
   color: #fff;
   font-family: var(--th-font-heading);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 5px 5px 0;
   z-index: 4;
 }
 .rtc-clip-mv-cam {
   border-radius: 12px;
 }
 
-/* 1 caster without poster: big clean cam beside map */
+/* 1 caster without poster: compact 16:9 cam beside map */
 .sc-mapview.mv-mode-solo .sc-mv-cam-a {
   display: block;
-  left: 60px;
-  top: 135px;
-  width: 910px;
-  height: 680px;
+  left: 250px;
+  top: 270px;
+  width: 700px;
+  height: 394px;
 }
-/* 1 caster WITH poster: caster sits cleanly beside poster (between poster and map) */
+/* 1 caster WITH poster: compact 16:9 cam beside poster (between poster and map) */
 .sc-mapview.mv-mode-solo.mv-has-poster .sc-mv-cam-a {
-  left: 416px;
-  top: 195px;
-  width: 556px;
-  height: 560px;
+  left: 430px;
+  top: 310px;
+  width: 520px;
+  height: 294px;
 }
 
-/* 2 casters: stacked vertically (upside and down), matching map height (75..875 = 800px) */
+/* 2 casters: compact 16:9 stacked vertically (upside and down), centered against map height (75..875) */
 .sc-mapview.mv-mode-duo .sc-mv-cam-a {
   display: block;
-  left: 60px;
-  top: 75px;
-  width: 910px;
-  height: 388px;
+  left: 310px;
+  top: 103px;
+  width: 640px;
+  height: 360px;
 }
 .sc-mapview.mv-mode-duo .sc-mv-cam-b {
   display: block;
-  left: 60px;
+  left: 310px;
   top: 487px;
-  width: 910px;
-  height: 388px;
+  width: 640px;
+  height: 360px;
 }
 
 /* Punch transparent OBS holes for active Map View caster cams + map window */
 .sc-mapview.mv-mode-solo .sc-mv-bg-shell {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 135 H970 V815 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 135 H970 V815 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M250 270 H950 V664 H250 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M250 270 H950 V664 H250 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
 }
 .sc-mapview.mv-mode-solo.mv-has-poster .sc-mv-bg-shell {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M416 195 H972 V755 H416 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M416 195 H972 V755 H416 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M430 310 H950 V604 H430 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M430 310 H950 V604 H430 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
 }
 .sc-mapview.mv-mode-duo .sc-mv-bg-shell {
-  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
-  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M310 103 H950 V463 H310 Z M310 487 H950 V847 H310 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M310 103 H950 V463 H310 Z M310 487 H950 V847 H310 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
 }
 
 /* No-caster Banner slot (left side beside map window when 0 casters are live and banner(s) are uploaded) */
