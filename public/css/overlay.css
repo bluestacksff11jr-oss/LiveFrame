@@ -1693,6 +1693,69 @@ body.bg-checker {
   filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.65));
 }
 
+/* Act 1 shockwave ring & gold confetti burst */
+.by2-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.by2-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  margin-top: -120px;
+  border-radius: 50%;
+  border: 6px solid var(--th-accent, #f0b429);
+  box-shadow: 0 0 60px color-mix(in srgb, var(--th-accent) 70%, transparent);
+  opacity: 0;
+}
+
+.by2-scene.is-animating .by2-ring {
+  animation: by2Shockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.42s forwards;
+}
+
+@keyframes by2Shockwave {
+  0%   { opacity: 0.92; transform: scale(0.4); border-width: 10px; }
+  100% { opacity: 0; transform: scale(6.2); border-width: 1px; }
+}
+
+.by2-confetti-wrap {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.by2-confetti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.by2-confetti.is-gold { background: var(--th-accent, #f0b429); }
+.by2-confetti.is-amber { background: #ff8c1a; }
+.by2-confetti.is-white { background: #fff6df; }
+
+.by2-scene.is-animating .by2-confetti {
+  animation: by2ConfettiBurst 1.65s cubic-bezier(0.12, 0.85, 0.25, 1) var(--cd, 0.4s) forwards;
+}
+
+@keyframes by2ConfettiBurst {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6); }
+  12%  { opacity: 1; }
+  72%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate3d(var(--cx, 200px), calc(var(--cy, -120px) + 120px), 0) rotate(var(--cr, 240deg)) scale(0.85); }
+}
+
 /* 4. Centered hero stage */
 .by2-stage {
   position: relative;
@@ -1713,6 +1776,28 @@ body.bg-checker {
   align-items: center;
   justify-content: center;
   perspective: 1400px;
+  will-change: transform;
+}
+
+/* Start dead-center for Act 1 celebration, then glide smoothly up to make room for winning team & players */
+.by2-scene.has-team .by2-title-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.by2-scene.has-team.is-animating .by2-title-stage {
+  animation: by2TitleGlideUp 0.78s cubic-bezier(0.16, 1, 0.3, 1) 2.15s forwards;
+}
+
+.by2-scene.has-team.is-static .by2-title-stage {
+  transform: translate(-50%, calc(-50% - 245px)) scale(0.56);
+}
+
+@keyframes by2TitleGlideUp {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  100% { transform: translate(-50%, calc(-50% - 245px)) scale(0.56); }
 }
 
 /* Subtle horizontal specular flare during white sweep */
@@ -1872,13 +1957,18 @@ body.bg-checker {
   100% { opacity: 0; transform: translate(28%, -50%) scaleX(0.25); }
 }
 
-/* 5. Optional winning team name underneath, fading in after 1.2s */
+/* 5. Act 2: Winning team name & members with their logos reveal after Booyah! celebration */
 .by2-team-block {
-  margin-top: 34px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -18%);
+  width: 1480px;
+  max-width: calc(100% - 96px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 
 .by2-team-block[hidden] {
@@ -1886,7 +1976,7 @@ body.bg-checker {
 }
 
 .by2-team-rule {
-  width: 96px;
+  width: 120px;
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--th-accent), transparent);
   box-shadow: 0 0 18px color-mix(in srgb, var(--th-accent) 70%, transparent);
@@ -1896,18 +1986,18 @@ body.bg-checker {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 24px;
 }
 
 .by2-team-name {
   font-family: var(--th-font-display, var(--font-display));
-  font-size: 62px;
-  font-weight: 700;
+  font-size: 74px;
+  font-weight: 800;
   line-height: 0.94;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--th-text, #ffffff);
-  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 12px 34px rgba(0, 0, 0, 0.78);
 }
 
 .by2-team-sub {
@@ -1916,19 +2006,104 @@ body.bg-checker {
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--th-accent) 76%, #ffffff);
+  color: color-mix(in srgb, var(--th-accent) 78%, #ffffff);
   text-shadow: 0 4px 16px rgba(0, 0, 0, 0.75);
+}
+
+.by2-roster {
+  margin-top: 20px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: nowrap;
+  max-width: 1420px;
+}
+
+.by2-player-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 280px;
+  padding: 14px 24px 14px 14px;
+  background: rgba(12, 14, 18, 0.9);
+  border: 1px solid color-mix(in srgb, var(--th-accent) 46%, rgba(255, 255, 255, 0.14));
+  border-left: 4px solid var(--th-accent, #f0b429);
+  border-radius: 10px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.56);
+}
+
+.by2-player-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--th-accent, #f0b429);
+  font-family: var(--th-font-display, var(--font-display));
+  font-size: 32px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.by2-player-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.by2-player-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.08;
+  gap: 4px;
+}
+
+.by2-player-ign {
+  font-family: var(--th-font-display, var(--font-display));
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.by2-player-kills {
+  font-family: var(--th-font-hud, var(--font-hud));
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--th-accent) 90%, #ffffff);
 }
 
 .by2-scene.is-animating .by2-team-block {
   opacity: 0;
-  transform: translateY(18px);
-  animation: by2TeamFadeIn 0.65s cubic-bezier(0.22, 0.85, 0.26, 1) 1.2s forwards;
+  transform: translate(-50%, calc(-18% + 36px)) scale(0.95);
+  animation: by2TeamRevealCenter 0.68s cubic-bezier(0.16, 1, 0.3, 1) 2.45s forwards;
 }
 
-@keyframes by2TeamFadeIn {
-  0%   { opacity: 0; transform: translateY(18px); }
-  100% { opacity: 1; transform: translateY(0); }
+.by2-scene.is-animating .by2-player-card {
+  opacity: 0;
+  transform: translateY(20px) scale(0.94);
+  animation: by2PlayerCardIn 0.52s cubic-bezier(0.16, 1, 0.3, 1) var(--by-p-delay, 2.9s) forwards;
+}
+
+@keyframes by2TeamRevealCenter {
+  0%   { opacity: 0; transform: translate(-50%, calc(-18% + 36px)) scale(0.95); }
+  100% { opacity: 1; transform: translate(-50%, -18%) scale(1); }
+}
+
+@keyframes by2PlayerCardIn {
+  0%   { opacity: 0; transform: translateY(20px) scale(0.94); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1938,14 +2113,27 @@ body.bg-checker {
   .by2-scene.is-animating .by2-letter,
   .by2-scene.is-animating .by2-word-wrap,
   .by2-scene.is-animating .by2-sweep-word,
-  .by2-scene.is-animating .by2-flare,
-  .by2-scene.is-animating .by2-team-block {
+  .by2-scene.is-animating .by2-player-card,
+  .by2-scene.is-animating .by2-flare {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+  .by2-scene.has-team.is-animating .by2-title-stage {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: translate(-50%, calc(-50% - 245px)) scale(0.56) !important;
+  }
+  .by2-scene.is-animating .by2-team-block {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: translate(-50%, -18%) scale(1) !important;
+  }
+  .by2-ring,
+  .by2-confetti,
   .by2-scene.is-animating .by2-sweep-word,
   .by2-scene.is-animating .by2-flare {
+    animation: none !important;
     opacity: 0 !important;
   }
 }

@@ -1237,7 +1237,13 @@ function renderBooyah(state) {
       <!-- Top-left organization logo -->
       <div class="by2-logo"></div>
 
-      <!-- Centered BOOYAH hero & optional winning team underneath -->
+      <!-- Act 1 celebration shockwave & gold confetti burst -->
+      <div class="by2-burst" aria-hidden="true">
+        <div class="by2-ring"></div>
+        <div class="by2-confetti-wrap"></div>
+      </div>
+
+      <!-- Centered BOOYAH hero -> glides up after celebration to reveal winning team & members -->
       <div class="by2-stage">
         <div class="by2-title-stage">
           <div class="by2-flare" aria-hidden="true"></div>
@@ -1356,23 +1362,72 @@ function renderBooyah(state) {
     sweepEl.textContent = titleText;
   }
 
-  // 5. Optional winning team name underneath, fading in after 1.2s
+  // Build lightweight GPU confetti burst pieces once per mount
+  const confettiWrap = wrap.querySelector('.by2-confetti-wrap');
+  if (confettiWrap && (!confettiWrap.children.length || shouldReplay)) {
+    const pieces = [];
+    const total = 30;
+    for (let i = 0; i < total; i += 1) {
+      const angle = ((i / total) * 360 + (i % 3) * 7) * (Math.PI / 180);
+      const dist = 340 + (i % 5) * 115;
+      const dx = Math.round(Math.cos(angle) * dist);
+      const dy = Math.round(Math.sin(angle) * (dist * 0.62) - 40);
+      const rot = (i % 2 === 0 ? 1 : -1) * (180 + (i % 6) * 65);
+      const delay = (0.35 + (i % 6) * 0.05).toFixed(2);
+      const sizeW = i % 3 === 0 ? 14 : 10;
+      const sizeH = i % 3 === 0 ? 6 : 16;
+      const cls = i % 3 === 0 ? 'is-white' : (i % 3 === 1 ? 'is-gold' : 'is-amber');
+      pieces.push(`<span class="by2-confetti ${cls}" style="--cx:${dx}px;--cy:${dy}px;--cr:${rot}deg;--cd:${delay}s;width:${sizeW}px;height:${sizeH}px;"></span>`);
+    }
+    confettiWrap.innerHTML = pieces.join('');
+  }
+
+  // 5. Act 2: Winning team name & members with their logos reveal after the Booyah! celebration (2.55s+)
   const showTeam = by.showTeam !== false;
   const team = (state.teams || []).find((t) => t.id === by.teamId) || state.teams?.[0] || null;
   const teamBlock = wrap.querySelector('.by2-team-block');
 
   if (showTeam && team) {
     const subText = String(by.customSubtitle ?? '').trim();
+    const teamLogo = sanitizeMediaUrl(team.logoUrl || '');
+    const players = Array.isArray(team.players) ? team.players : [];
+    const rosterHtml = players.length
+      ? `<div class="by2-roster">
+          ${players.map((p, idx) => {
+            const pName = (p.ign || p.name || `PLAYER ${idx + 1}`).trim();
+            const pLogo = sanitizeMediaUrl(p.logoUrl || teamLogo || '');
+            const pKills = Number(p.kills) || 0;
+            const initial = escapeHtml((pName[0] || 'P').toUpperCase());
+            return `
+              <div class="by2-player-card" style="--by-p-delay:${(2.9 + idx * 0.12).toFixed(2)}s">
+                <div class="by2-player-avatar">
+                  ${pLogo
+                    ? `<img src="${escapeHtml(pLogo)}" alt="" />`
+                    : `<span>${initial}</span>`}
+                </div>
+                <div class="by2-player-meta">
+                  <div class="by2-player-ign">${escapeHtml(pName)}</div>
+                  <div class="by2-player-kills">${pKills} ${pKills === 1 ? 'KILL' : 'KILLS'}</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>`
+      : '';
+
+    wrap.classList.toggle('has-team', true);
     teamBlock.hidden = false;
     teamBlock.innerHTML = `
       <div class="by2-team-rule" aria-hidden="true"></div>
       <div class="by2-team-lockup">
-        ${teamBadgeMarkup(team, 54)}
+        ${teamBadgeMarkup(team, 76)}
         <div class="by2-team-name">${escapeHtml(team.name)}</div>
       </div>
       ${subText ? `<div class="by2-team-sub">${escapeHtml(subText)}</div>` : ''}
+      ${rosterHtml}
     `;
   } else {
+    wrap.classList.toggle('has-team', false);
     teamBlock.hidden = true;
     teamBlock.innerHTML = '';
   }
