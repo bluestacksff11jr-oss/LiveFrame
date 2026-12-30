@@ -779,12 +779,19 @@ body.bg-checker {
 }
 
 .st2-chars {
+  display: none;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 820px;
   z-index: 3;
+}
+.st2-scene.st-has-posters .st2-chars {
+  display: block;
+}
+.st2-scene.st-mode-duo .st2-chars {
+  display: none !important;
 }
 
 .st2-char {
@@ -826,11 +833,95 @@ body.bg-checker {
   animation: startingCharFloat 6.2s ease-in-out infinite;
 }
 
+/* When 1 caster + posters enabled: shrink poster neatly left so caster sits beside it */
+.st2-scene.st-mode-solo.st-has-posters .st2-char-front {
+  left: 6px;
+  width: 228px;
+  height: 620px;
+}
+.st2-scene.st-mode-solo.st-has-posters .st2-char-back {
+  display: none;
+}
+
 .st2-char .theme-placeholder {
   width: 240px;
   height: 380px;
   margin-bottom: 48px;
   opacity: 0.45;
+}
+
+/* Points Table caster cam slots (0 hidden, 1 beside poster/table, 2 stacked top & bottom) */
+.st2-cam {
+  position: absolute;
+  display: none;
+  z-index: 4;
+  background: transparent !important;
+  pointer-events: none;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.rtc-clip-st-cam {
+  border-radius: 12px;
+}
+
+/* Compact POINT TABLE heading when 1 or 2 casters are displayed */
+.st2-scene.st-mode-solo .st2-point-title-wrap,
+.st2-scene.st-mode-duo .st2-point-title-wrap {
+  top: 34px;
+}
+.st2-scene.st-mode-solo .st2-point-title .line-top,
+.st2-scene.st-mode-duo .st2-point-title .line-top {
+  font-size: 76px;
+}
+.st2-scene.st-mode-solo .st2-point-title .line-accent,
+.st2-scene.st-mode-duo .st2-point-title .line-accent {
+  font-size: 82px;
+}
+
+/* 1 caster without posters: tall clean cam beside points table */
+.st2-scene.st-mode-solo .st2-cam-a {
+  display: block;
+  left: 44px;
+  top: 238px;
+  width: 572px;
+  height: 808px;
+}
+/* 1 caster WITH poster: caster sits cleanly beside poster */
+.st2-scene.st-mode-solo.st-has-posters .st2-cam-a {
+  left: 242px;
+  top: 330px;
+  width: 378px;
+  height: 520px;
+}
+
+/* 2 casters: stacked vertically (upside and down), aligned with bottom of Points Table (y=1046) */
+.st2-scene.st-mode-duo .st2-cam-a {
+  display: block;
+  left: 44px;
+  top: 238px;
+  width: 572px;
+  height: 392px;
+}
+.st2-scene.st-mode-duo .st2-cam-b {
+  display: block;
+  left: 44px;
+  top: 654px;
+  width: 572px;
+  height: 392px;
+}
+
+/* Punch transparent OBS holes for active Points Table caster cams */
+.st2-scene.st-mode-solo .st2-bg {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V1046 H44 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V1046 H44 Z');
+}
+.st2-scene.st-mode-solo.st-has-posters .st2-bg {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 330 H620 V850 H242 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M242 330 H620 V850 H242 Z');
+}
+.st2-scene.st-mode-duo .st2-bg {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V630 H44 Z M44 654 H616 V1046 H44 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M44 238 H616 V630 H44 Z M44 654 H616 V1046 H44 Z');
 }
 
 /* Vertical side text running along right outer edge */

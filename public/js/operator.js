@@ -1350,6 +1350,20 @@ function renderStandingsPanel() {
           <button class="btn btn-sm" id="st-copy-match" type="button">Copy Match Results URL</button>
         </div>
       </div>
+      <div class="grid-2" style="margin-bottom:12px;align-items:end;">
+        <div class="field">
+          <label>Caster Layout (Beside Table)</label>
+          <select class="select" id="st-casters">
+            <option value="auto" ${(stCfg.casterMode || 'auto') === 'auto' ? 'selected' : ''}>Auto (Live Casters)</option>
+            <option value="0" ${String(stCfg.casterMode) === '0' ? 'selected' : ''}>No Casters</option>
+            <option value="1" ${String(stCfg.casterMode) === '1' ? 'selected' : ''}>1 Caster (Beside Poster/Table)</option>
+            <option value="2" ${String(stCfg.casterMode) === '2' ? 'selected' : ''}>2 Casters (Top &amp; Bottom)</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;height:36px;">
+          <input type="checkbox" id="st-show-posters" ${stCfg.showPosters ? 'checked' : ''} /> Show Character Posters (off by default)
+        </label>
+      </div>
       <div class="grid-3" style="margin-bottom:12px;">
         <div class="upload-slot-box">
           <div class="upload-slot-head">
@@ -1516,6 +1530,8 @@ function renderStandingsPanel() {
     commitChange();
     if (prev) deleteMediaFile(prev);
   });
+  el.querySelector('#st-casters')?.addEventListener('change', (e) => { stCfg.casterMode = e.target.value; commitChange({ reRender: false }); });
+  el.querySelector('#st-show-posters')?.addEventListener('change', (e) => { stCfg.showPosters = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#st-title-in')?.addEventListener('input', (e) => { stCfg.title = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#st-heading-in')?.addEventListener('input', (e) => { stCfg.posterHeading = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#st-week-in')?.addEventListener('input', (e) => { stCfg.weekDay = e.target.value; commitChange({ reRender: false }); });

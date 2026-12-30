@@ -384,6 +384,8 @@ export function createDefaultStandingsOverlay() {
     sideText: '',
     char1Url: '',
     char2Url: '',
+    showPosters: false,    // no character posters by default beside points table
+    casterMode: 'auto',    // 'auto' | '0' | '1' | '2'
     bgUrl: '',
     dimOpacity: 0.44,
     youtube: '',
@@ -468,6 +470,10 @@ export function ensureStateDefaults(candidate) {
     sideText: typeof rawStandings.sideText === 'string' ? rawStandings.sideText.slice(0, 60) : '',
     char1Url: typeof rawStandings.char1Url === 'string' ? rawStandings.char1Url : '',
     char2Url: typeof rawStandings.char2Url === 'string' ? rawStandings.char2Url : '',
+    showPosters: Boolean(rawStandings.showPosters),
+    casterMode: ['auto', '0', '1', '2'].includes(String(rawStandings.casterMode))
+      ? String(rawStandings.casterMode)
+      : defStandings.casterMode,
     bgUrl: typeof rawStandings.bgUrl === 'string' ? rawStandings.bgUrl : '',
     dimOpacity: Number.isFinite(Number(rawStandings.dimOpacity))
       ? Math.min(0.85, Math.max(0, Number(rawStandings.dimOpacity)))

@@ -868,7 +868,7 @@ function renderStandings(state) {
         <div class="st2-bg-scrim"></div>
       </div>
 
-      <!-- Left Third: big POINT TABLE title + two overlapping character cut-outs -->
+      <!-- Left Third: POINT TABLE title + optional character posters + 0/1/2 caster cam slots -->
       <aside class="st2-left">
         <div class="st2-point-title-wrap">
           <div class="st2-point-accent" aria-hidden="true"></div>
@@ -877,6 +877,18 @@ function renderStandings(state) {
         <div class="st2-chars">
           <div class="st2-char st2-char-back" data-st-char="2"></div>
           <div class="st2-char st2-char-front" data-st-char="1"></div>
+        </div>
+        <div class="st2-cam st2-cam-a obs-hole" aria-hidden="true">
+          <div class="rtc-slot-mount rtc-clip-st-cam" data-rtc-slot="casterA"></div>
+          <div class="sc-mv-cam-frame"></div>
+          <div class="sc-mv-cam-tag st2-cam-tag-a"></div>
+          ${liveHoleGuideMarkup('CASTER 1 CAM', '')}
+        </div>
+        <div class="st2-cam st2-cam-b obs-hole" aria-hidden="true">
+          <div class="rtc-slot-mount rtc-clip-st-cam" data-rtc-slot="casterB"></div>
+          <div class="sc-mv-cam-frame"></div>
+          <div class="sc-mv-cam-tag st2-cam-tag-b"></div>
+          ${liveHoleGuideMarkup('CASTER 2 CAM', '')}
         </div>
       </aside>
 
@@ -973,37 +985,57 @@ function renderStandings(state) {
     ? `<span class="line-top">${escapeHtml(tWords.slice(0, -1).join(' '))}</span><span class="line-accent">${escapeHtml(tWords[tWords.length - 1])}</span>`
     : `<span class="line-accent">${escapeHtml(rawTitle)}</span>`;
 
-  // 3. Left two character cut-outs
-  const char1Url = sanitizeMediaUrl(
+  // 3. Left caster layout (0/1/2) & optional character posters (OFF by default)
+  const stCasterMode = resolveMapViewCasterMode(st); // 'none' | 'solo' | 'duo'
+  const showPosters = Boolean(st.showPosters) && stCasterMode !== 'duo';
+  wrap.classList.toggle('st-mode-none', stCasterMode === 'none');
+  wrap.classList.toggle('st-mode-solo', stCasterMode === 'solo');
+  wrap.classList.toggle('st-mode-duo', stCasterMode === 'duo');
+  wrap.classList.toggle('st-has-posters', showPosters);
+
+  const c1 = state.scenes?.caster || {};
+  const c2 = state.scenes?.caster2 || {};
+  const tagA = wrap.querySelector('.st2-cam-tag-a');
+  const tagB = wrap.querySelector('.st2-cam-tag-b');
+  if (tagA) tagA.textContent = (stCasterMode === 'duo' ? c2.caster1Name : (c1.casterName || c2.caster1Name) || 'CASTER 1').trim();
+  if (tagB) tagB.textContent = (c2.caster2Name || 'CASTER 2').trim();
+
+  const char1Url = showPosters ? sanitizeMediaUrl(
     st.char1Url
     || (Array.isArray(standingsSlot.characters) && standingsSlot.characters[0])
     || (Array.isArray(brbSlot.characters) && brbSlot.characters[0])
     || (Array.isArray(globalSlot.characters) && globalSlot.characters[0])
     || th.assets?.characterUrl
     || ''
-  );
-  const char2Url = sanitizeMediaUrl(
+  ) : '';
+  const char2Url = showPosters ? sanitizeMediaUrl(
     st.char2Url
     || (Array.isArray(standingsSlot.characters) && standingsSlot.characters[1])
     || (Array.isArray(brbSlot.characters) && brbSlot.characters[1])
     || (Array.isArray(globalSlot.characters) && globalSlot.characters[1])
     || ''
-  );
+  ) : '';
   const char1El = wrap.querySelector('[data-st-char="1"]');
   const char2El = wrap.querySelector('[data-st-char="2"]');
-  if (char1Url !== lastStandingsChar1Sig || !char1El.innerHTML) {
-    lastStandingsChar1Sig = char1Url;
-    char1El.innerHTML = char1Url
+  const c1Sig = `${showPosters ? 1 : 0}|${char1Url}`;
+  const c2Sig = `${showPosters ? 1 : 0}|${char2Url}`;
+  if (c1Sig !== lastStandingsChar1Sig || !char1El.dataset.hydrated) {
+    char1El.dataset.hydrated = '1';
+    lastStandingsChar1Sig = c1Sig;
+    char1El.innerHTML = showPosters && char1Url
       ? `<img src="${escapeHtml(char1Url)}" data-theme-img="1" alt="" />`
-      : neutralPlaceholderMarkup({ label: 'CHARACTER 1' });
+      : (showPosters && IS_PREVIEW ? neutralPlaceholderMarkup({ label: 'CHARACTER 1' }) : '');
   }
-  if (char2Url !== lastStandingsChar2Sig || !char2El.innerHTML) {
-    lastStandingsChar2Sig = char2Url;
-    char2El.innerHTML = char2Url
+  if (c2Sig !== lastStandingsChar2Sig || !char2El.dataset.hydrated) {
+    char2El.dataset.hydrated = '1';
+    lastStandingsChar2Sig = c2Sig;
+    char2El.innerHTML = showPosters && char2Url
       ? `<img src="${escapeHtml(char2Url)}" data-theme-img="1" alt="" />`
-      : neutralPlaceholderMarkup({ label: 'CHARACTER 2' });
-    char2El.classList.toggle('is-empty', !char2Url && Boolean(char1Url));
+      : (showPosters && IS_PREVIEW ? neutralPlaceholderMarkup({ label: 'CHARACTER 2' }) : '');
+    char2El.classList.toggle('is-empty', !showPosters || (!char2Url && Boolean(char1Url)));
   }
+
+  rtcLive?.syncMounts?.();
 
   // 4. Vertical side text
   const sideText = (st.sideText || state.tournament?.shortName || state.tournament?.name || 'OVERALL STANDING').trim();
@@ -2890,13 +2922,16 @@ sync.on('transition', (meta) => {
 sync.on('alert', (alert) => showAlert(alert));
 sync.on('clearAlerts', () => clearAlerts());
 
-// Auto-switch Map View (0/1/2 casters) and Gameplay Facecam (1/2 casters) when live casters join or leave
+// Auto-switch Map View, Points Table (0/1/2 casters), and Gameplay Facecam (1/2 casters) when live casters join or leave
 document.addEventListener('lf-rtc-slots', () => {
   if (!currentState) return;
   if (currentState.overlay?.activeScene === 'mapview' || MODE === 'mapview') {
     renderCustomScene(currentState);
   } else {
     renderFacecam(currentState);
+    if (shouldShowLayer('standings', currentState)) {
+      renderStandings(currentState);
+    }
   }
 });
 
