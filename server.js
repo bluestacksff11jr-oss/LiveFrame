@@ -321,6 +321,9 @@ function emitAlert(alertObj) {
     kind: alertObj.kind || 'kill', // 'kill' | 'wiped' | 'firstblood' | 'booyah' | 'info' | 'roundwin'
     title: String(alertObj.title || 'ELIMINATION').slice(0, 60),
     subtitle: String(alertObj.subtitle || '').slice(0, 110),
+    teamId: String(alertObj.teamId || '').slice(0, 40),
+    teamName: String(alertObj.teamName || '').slice(0, 50),
+    teamLogo: String(alertObj.teamLogo || '').slice(0, 400),
     teamTag: String(alertObj.teamTag || '').slice(0, 6),
     teamColor: String(alertObj.teamColor || '#ffaa00').slice(0, 20),
     secondaryTag: String(alertObj.secondaryTag || '').slice(0, 6),

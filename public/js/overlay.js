@@ -54,6 +54,7 @@ fitStage();
 const el = {
   topBar: document.getElementById('layer-topbar'),
   alerts: document.getElementById('layer-alerts'),
+  elimBanner: document.getElementById('layer-elim-banner'),
   sideBoard: document.getElementById('layer-sideboard'),
   facecam: document.getElementById('layer-facecam'),
   clashSquad: document.getElementById('layer-clashsquad'),
@@ -2796,16 +2797,72 @@ function renderAll(state) {
   if (rtcLive) rtcLive.syncMounts();
 }
 
+const elimBannerQueue = [];
+let elimBannerActive = false;
+let elimBannerTimer = null;
+
+function drainElimBannerQueue() {
+  if (elimBannerActive || !elimBannerQueue.length || !el.elimBanner) return;
+  const alert = elimBannerQueue.shift();
+  elimBannerActive = true;
+
+  const topBarOn = currentState && shouldShowLayer('topBar', currentState);
+  el.elimBanner.style.top = topBarOn ? '108px' : '28px';
+
+  const matchedTeam = alert.teamId && Array.isArray(currentState?.teams)
+    ? currentState.teams.find((t) => t.id === alert.teamId)
+    : null;
+  const teamName = (alert.teamName || matchedTeam?.name || alert.title?.replace(/\s*ELIMINATED$/i, '') || 'TEAM').trim();
+  const teamLogo = sanitizeMediaUrl(alert.teamLogo || matchedTeam?.logoUrl || '');
+  const placement = alert.teamTag || (matchedTeam?.placement ? `#${matchedTeam.placement}` : 'OUT');
+  const duration = Math.min(Math.max(Number(alert.durationMs) || 4500, 1800), 10000);
+
+  const banner = document.createElement('div');
+  banner.className = 'elim-top-banner';
+  banner.style.setProperty('--elim-dur', `${duration}ms`);
+  banner.innerHTML = `
+    <div class="elim-top-rank">${escapeHtml(placement)}</div>
+    ${teamLogo ? `<img class="elim-top-logo" src="${escapeHtml(teamLogo)}" alt="" />` : ''}
+    <div class="elim-top-copy">
+      <div class="elim-top-kicker">TEAM ELIMINATED</div>
+      <div class="elim-top-name">${escapeHtml(teamName)}</div>
+    </div>
+    <div class="elim-top-bar"></div>
+  `;
+  el.elimBanner.innerHTML = '';
+  el.elimBanner.appendChild(banner);
+  el.elimBanner.classList.add('visible');
+
+  elimBannerTimer = setTimeout(() => {
+    banner.classList.add('exiting');
+    setTimeout(() => {
+      el.elimBanner.classList.remove('visible');
+      el.elimBanner.innerHTML = '';
+      elimBannerActive = false;
+      elimBannerTimer = null;
+      drainElimBannerQueue();
+    }, 340);
+  }, duration);
+}
+
 // Transient Animated Kill / Wipe / Booyah Alerts
 function showAlert(alert) {
   if (!currentState || !shouldShowLayer('killFeed', currentState)) return;
-  positionAlertsBelowSideBoard(currentState);
   const kind = alert.kind || 'kill';
+
+  // Route full team eliminations to the top-of-screen banner
+  if (kind === 'wiped') {
+    elimBannerQueue.push(alert);
+    drainElimBannerQueue();
+    return;
+  }
+
+  positionAlertsBelowSideBoard(currentState);
   const card = document.createElement('div');
   card.className = `alert-card kind-${escapeHtml(kind)}`;
   card.style.setProperty('--al-color', alert.teamColor || '#ffaa00');
 
-  const badgeText = alert.teamTag || (kind === 'knock' ? 'KNK' : kind === 'wiped' ? 'OUT' : kind === 'booyah' ? 'WIN' : 'KILL');
+  const badgeText = alert.teamTag || (kind === 'knock' ? 'KNK' : kind === 'booyah' ? 'WIN' : 'KILL');
   card.innerHTML = `
     <div class="alert-badge">${escapeHtml(badgeText)}</div>
     <div class="alert-body">
@@ -2834,6 +2891,16 @@ function clearAlerts() {
   for (const t of activeAlertTimers.values()) clearTimeout(t);
   activeAlertTimers.clear();
   el.alerts.innerHTML = '';
+  elimBannerQueue.length = 0;
+  if (elimBannerTimer) {
+    clearTimeout(elimBannerTimer);
+    elimBannerTimer = null;
+  }
+  elimBannerActive = false;
+  if (el.elimBanner) {
+    el.elimBanner.classList.remove('visible');
+    el.elimBanner.innerHTML = '';
+  }
 }
 
 // Smooth 1s local clock ticks so zone & BRB timers count down effortlessly inside OBS

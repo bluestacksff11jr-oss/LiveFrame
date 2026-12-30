@@ -5633,10 +5633,123 @@ body.bg-checker {
   to { transform: scaleX(0); }
 }
 
+/* Clean top-of-screen Team Eliminated banner */
+#layer-elim-banner {
+  position: absolute;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 48;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.elim-top-banner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 380px;
+  max-width: 780px;
+  padding: 12px 26px 15px 14px;
+  background: rgba(15, 15, 18, 0.96);
+  border: 1px solid rgba(255, 46, 68, 0.55);
+  border-left: 5px solid #ff2e44;
+  border-radius: 6px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+  animation: elimBannerIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.elim-top-banner.exiting {
+  animation: elimBannerOut 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.elim-top-rank {
+  min-width: 58px;
+  height: 46px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ff2e44;
+  color: #fff;
+  font-family: var(--font-display, var(--th-font-heading));
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+}
+
+.elim-top-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+}
+
+.elim-top-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  gap: 2px;
+}
+
+.elim-top-kicker {
+  font-family: var(--th-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ff5b6d;
+}
+
+.elim-top-name {
+  font-family: var(--font-display, var(--th-font-heading));
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.elim-top-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #ff2e44;
+  transform-origin: left center;
+  animation: elimTimerDrain var(--elim-dur, 4500ms) linear forwards;
+}
+
+@keyframes elimBannerIn {
+  0% { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes elimBannerOut {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.97); }
+}
+
+@keyframes elimTimerDrain {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ov-layer,
   .alert-card,
-  .alert-card::after {
+  .alert-card::after,
+  .elim-top-banner,
+  .elim-top-banner.exiting,
+  .elim-top-bar {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }

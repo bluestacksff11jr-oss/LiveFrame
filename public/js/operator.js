@@ -503,10 +503,14 @@ function renderLivePanel() {
       if (autoAlerts) {
         sync.sendAlert({
           kind: 'wiped',
-          title: `${team.tag} ELIMINATED`,
-          subtitle: `${team.name} finished #${team.placement}`,
+          title: `${team.name} ELIMINATED`,
+          subtitle: `${team.tag} · FINISHED #${team.placement}`,
+          teamId: team.id,
+          teamName: team.name,
+          teamLogo: team.logoUrl || '',
           teamTag: `#${team.placement}`,
           teamColor: '#ff2e44',
+          durationMs: 4500,
         });
       }
       toast(`${team.tag} wiped (#${team.placement})`, 'info');
@@ -570,10 +574,14 @@ function renderLivePanel() {
         if (autoAlerts) {
           sync.sendAlert({
             kind: 'wiped',
-            title: `${team.tag} ELIMINATED`,
-            subtitle: `${team.name} finished #${team.placement}`,
+            title: `${team.name} ELIMINATED`,
+            subtitle: `${team.tag} · FINISHED #${team.placement}`,
+            teamId: team.id,
+            teamName: team.name,
+            teamLogo: team.logoUrl || '',
             teamTag: `#${team.placement}`,
             teamColor: '#ff2e44',
+            durationMs: 4500,
           });
         }
       } else if (prev !== 'eliminated' && status === 'eliminated' && autoAlerts) {
