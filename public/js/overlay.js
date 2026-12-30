@@ -410,12 +410,45 @@ function renderSideBoard(state) {
   `;
 }
 
+function getActiveRtcSlots() {
+  const raw = document.documentElement.dataset.rtcActiveSlots || '';
+  return raw ? raw.split(',').filter(Boolean) : [];
+}
+
+function resolveFacecamCasterCount(fc) {
+  const mode = String(fc?.casterMode || 'auto');
+  if (mode === '2') return 2;
+  if (mode === '1') return 1;
+  const slots = getActiveRtcSlots();
+  const hasTop = slots.includes('facecam') || slots.includes('casterA');
+  const hasBottom = slots.includes('casterB');
+  return hasTop && hasBottom ? 2 : 1;
+}
+
+function resolveMapViewCasterMode(mv) {
+  const mode = String(mv?.casterMode || 'auto');
+  if (mode === '0') return 'none';
+  if (mode === '1') return 'solo';
+  if (mode === '2') return 'duo';
+  const slots = getActiveRtcSlots();
+  const hasA = slots.includes('casterA');
+  const hasB = slots.includes('casterB');
+  if (hasA && hasB) return 'duo';
+  if (hasA || hasB) return 'solo';
+  return 'none';
+}
+
 function computeFacecamLayout(state) {
   const ov = state.overlay || {};
   const fc = ov.facecam || {};
   const validCorners = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
   const corner = validCorners.includes(fc.corner) ? fc.corner : 'bottom-left';
-  const size = Math.round(Math.min(560, Math.max(220, Number(fc.size) || 400)));
+  const size = Math.round(Math.min(420, Math.max(160, Number(fc.size) || 240)));
+  const casterCount = resolveFacecamCasterCount(fc);
+  const gap = 6;
+  const width = casterCount === 2 ? Math.round(size * 0.92) : size;
+  const cellHeight = casterCount === 2 ? Math.round(size * 0.62) : size;
+  const height = casterCount === 2 ? (cellHeight * 2 + gap) : size;
   const isLeft = corner.endsWith('-left');
   const isTop = corner.startsWith('top-');
 
@@ -436,6 +469,11 @@ function computeFacecamLayout(state) {
   return {
     corner,
     size,
+    width,
+    height,
+    cellHeight,
+    gap,
+    casterCount,
     isLeft,
     isTop,
     left: isLeft ? padX : null,
@@ -503,7 +541,7 @@ function syncHudCoordination(state, fcVisible, layout) {
   // Keep Lower-Third clear of bottom-left facecam
   if (el.lowerThird) {
     if (fcVisible && layout.corner === 'bottom-left') {
-      el.lowerThird.style.left = `${layout.padX + layout.size + 22}px`;
+      el.lowerThird.style.left = `${layout.padX + layout.width + 20}px`;
     } else {
       el.lowerThird.style.left = '';
     }
@@ -545,18 +583,40 @@ function renderFacecam(state) {
   const showFrame = Boolean(fc.showFrame);
   const frameStyle = fc.frameStyle === 'minimal' ? 'minimal' : 'corners';
   const showNameTag = fc.showNameTag !== false;
+  const c2 = state.scenes?.caster2 || {};
   const nameTag = (fc.nameTag || '').trim();
   const nameTagSub = (fc.nameTagSub || '').trim();
+  const duoName1 = (c2.caster1Name || nameTag || 'CASTER 1').trim();
+  const duoName2 = (c2.caster2Name || 'CASTER 2').trim();
   const hasTag = showNameTag && (Boolean(nameTag) || Boolean(nameTagSub));
   const showPreviewGuide = IS_PREVIEW && !showFrame && fc.showGuideInPreview !== false;
 
   el.facecam.dataset.corner = layout.corner;
-  el.facecam.style.width = `${layout.size}px`;
-  el.facecam.style.height = `${layout.size}px`;
+  el.facecam.dataset.casters = String(layout.casterCount);
+  el.facecam.style.width = `${layout.width}px`;
+  el.facecam.style.height = `${layout.height}px`;
   el.facecam.style.left = layout.left !== null ? `${layout.left}px` : 'auto';
   el.facecam.style.right = layout.right !== null ? `${layout.right}px` : 'auto';
   el.facecam.style.top = layout.top !== null ? `${layout.top}px` : 'auto';
   el.facecam.style.bottom = layout.bottom !== null ? `${layout.bottom}px` : 'auto';
+
+  const domSig = [
+    layout.casterCount,
+    layout.width,
+    layout.height,
+    layout.isLeft ? 'L' : 'R',
+    showFrame ? 1 : 0,
+    frameStyle,
+    showNameTag ? 1 : 0,
+    nameTag,
+    nameTagSub,
+    duoName1,
+    duoName2,
+    showPreviewGuide ? 1 : 0,
+  ].join('|');
+
+  if (el.facecam.dataset.sig === domSig) return;
+  el.facecam.dataset.sig = domSig;
 
   const frameMarkup = showFrame
     ? (frameStyle === 'minimal'
@@ -569,30 +629,51 @@ function renderFacecam(state) {
         </div>`)
     : '';
 
-  const guideMarkup = showPreviewGuide
-    ? `<div class="fc-preview-guide" aria-hidden="true">
-        <span class="fc-guide-label">FACECAM · ${layout.size}&times;${layout.size}</span>
-      </div>`
-    : '';
-
-  const tagMarkup = hasTag
-    ? `<div class="fc-nametag align-${layout.isLeft ? 'left' : 'right'}">
-        <span class="fc-nt-accent" aria-hidden="true"></span>
-        <div class="fc-nt-text">
-          ${nameTag ? `<div class="fc-nt-name">${escapeHtml(nameTag)}</div>` : ''}
-          ${nameTagSub ? `<div class="fc-nt-sub">${escapeHtml(nameTagSub)}</div>` : ''}
+  if (layout.casterCount === 2) {
+    const alignCls = layout.isLeft ? 'left' : 'right';
+    el.facecam.innerHTML = `
+      <div class="fc-stack fc-stack-duo" style="gap:${layout.gap}px;">
+        <div class="fc-slot fc-cell obs-hole" style="height:${layout.cellHeight}px;">
+          <div class="rtc-slot-mount rtc-clip-facecam" data-rtc-slot="facecam" data-rtc-fallback="casterA"></div>
+          ${showPreviewGuide ? `<div class="fc-preview-guide" aria-hidden="true"><span class="fc-guide-label">CAM 1 · ${layout.width}&times;${layout.cellHeight}</span></div>` : ''}
+          ${frameMarkup}
+          ${showNameTag ? `<div class="fc-nametag fc-nametag-compact align-${alignCls}"><span class="fc-nt-accent" aria-hidden="true"></span><div class="fc-nt-text"><div class="fc-nt-name">${escapeHtml(duoName1)}</div></div></div>` : ''}
         </div>
-      </div>`
-    : '';
+        <div class="fc-slot fc-cell obs-hole" style="height:${layout.cellHeight}px;">
+          <div class="rtc-slot-mount rtc-clip-facecam" data-rtc-slot="casterB"></div>
+          ${showPreviewGuide ? `<div class="fc-preview-guide" aria-hidden="true"><span class="fc-guide-label">CAM 2 · ${layout.width}&times;${layout.cellHeight}</span></div>` : ''}
+          ${frameMarkup}
+          ${showNameTag ? `<div class="fc-nametag fc-nametag-compact align-${alignCls}"><span class="fc-nt-accent" aria-hidden="true"></span><div class="fc-nt-text"><div class="fc-nt-name">${escapeHtml(duoName2)}</div></div></div>` : ''}
+        </div>
+      </div>
+    `;
+  } else {
+    const guideMarkup = showPreviewGuide
+      ? `<div class="fc-preview-guide" aria-hidden="true">
+          <span class="fc-guide-label">CAM · ${layout.width}&times;${layout.height}</span>
+        </div>`
+      : '';
 
-  el.facecam.innerHTML = `
-    <div class="fc-slot obs-hole">
-      <div class="rtc-slot-mount rtc-clip-facecam" data-rtc-slot="facecam"></div>
-      ${guideMarkup}
-      ${frameMarkup}
-      ${tagMarkup}
-    </div>
-  `;
+    const tagMarkup = hasTag
+      ? `<div class="fc-nametag fc-nametag-compact align-${layout.isLeft ? 'left' : 'right'}">
+          <span class="fc-nt-accent" aria-hidden="true"></span>
+          <div class="fc-nt-text">
+            ${nameTag ? `<div class="fc-nt-name">${escapeHtml(nameTag)}</div>` : ''}
+            ${nameTagSub ? `<div class="fc-nt-sub">${escapeHtml(nameTagSub)}</div>` : ''}
+          </div>
+        </div>`
+      : '';
+
+    el.facecam.innerHTML = `
+      <div class="fc-slot obs-hole">
+        <div class="rtc-slot-mount rtc-clip-facecam" data-rtc-slot="facecam" data-rtc-fallback="casterA"></div>
+        ${guideMarkup}
+        ${frameMarkup}
+        ${tagMarkup}
+      </div>
+    `;
+  }
+  rtcLive?.syncMounts?.();
 }
 
 function renderClashSquad(state) {
@@ -2144,25 +2225,46 @@ let lastMapViewCharSig = '';
 function renderMapViewScene(root, state, h) {
   const th = state.theme || {};
   const mv = state.scenes?.mapview || {};
+  const c1 = state.scenes?.caster || {};
+  const c2 = state.scenes?.caster2 || {};
   const globalSlot = th.sceneSlots?.global || {};
   const brbSlot = th.sceneSlots?.brb || {};
+
+  const casterMode = resolveMapViewCasterMode(mv); // 'none' | 'solo' | 'duo'
+  const showPoster = Boolean(mv.showPoster) && casterMode !== 'duo';
 
   let wrap = root.querySelector('.sc-mapview');
   if (!wrap) {
     wrap = document.createElement('div');
     wrap.className = 'sc-mapview';
     wrap.innerHTML = `
-      <!-- Background clipped around chamfered capture window (x=1030 y=75 w=840 h=800) so center capture stays 100% transparent -->
+      <!-- Background clipped cleanly around map window and active caster holes -->
       <div class="sc-mv-bg-shell">
         <div class="sc-mv-bg-media"></div>
         <div class="sc-mv-scrim"></div>
         <div class="sc-mv-watermark" aria-hidden="true"></div>
       </div>
 
-      <!-- Left: uploaded PNG character cut-out with gentle float -->
+      <!-- Optional left character poster (hidden by default — no posters in map view) -->
       <div class="sc-mv-character"></div>
 
-      <!-- Right: transparent chamfered capture window border (x=1030, y=75, w=840, h=800) scaling in -->
+      <!-- Caster cam slot A (used in solo beside poster/map, and top box in duo) -->
+      <div class="sc-mv-cam sc-mv-cam-a obs-hole" aria-hidden="true">
+        <div class="rtc-slot-mount rtc-clip-mv-cam" data-rtc-slot="casterA"></div>
+        <div class="sc-mv-cam-frame"></div>
+        <div class="sc-mv-cam-tag sc-mv-cam-tag-a"></div>
+        ${h.liveHoleGuideMarkup('CASTER 1 CAM', '')}
+      </div>
+
+      <!-- Caster cam slot B (bottom box in duo — stacked upside and down) -->
+      <div class="sc-mv-cam sc-mv-cam-b obs-hole" aria-hidden="true">
+        <div class="rtc-slot-mount rtc-clip-mv-cam" data-rtc-slot="casterB"></div>
+        <div class="sc-mv-cam-frame"></div>
+        <div class="sc-mv-cam-tag sc-mv-cam-tag-b"></div>
+        ${h.liveHoleGuideMarkup('CASTER 2 CAM', '')}
+      </div>
+
+      <!-- Right: transparent chamfered map capture window (x=1030, y=75, w=840, h=800) -->
       <div class="sc-mv-frame obs-hole" aria-hidden="true">
         <div class="rtc-slot-mount rtc-clip-mv" data-rtc-slot="map"></div>
         <svg class="sc-mv-frame-svg" viewBox="0 0 840 800" width="840" height="800" preserveAspectRatio="none">
@@ -2190,6 +2292,18 @@ function renderMapViewScene(root, state, h) {
     lastMapViewBgSig = '';
     lastMapViewCharSig = '';
   }
+
+  // Update layout modifier classes for 0 / 1 / 2 casters & optional poster
+  wrap.classList.toggle('mv-mode-none', casterMode === 'none');
+  wrap.classList.toggle('mv-mode-solo', casterMode === 'solo');
+  wrap.classList.toggle('mv-mode-duo', casterMode === 'duo');
+  wrap.classList.toggle('mv-has-poster', showPoster);
+
+  // Caster name tags
+  const tagA = wrap.querySelector('.sc-mv-cam-tag-a');
+  const tagB = wrap.querySelector('.sc-mv-cam-tag-b');
+  if (tagA) tagA.textContent = (casterMode === 'duo' ? c2.caster1Name : (c1.casterName || c2.caster1Name) || 'CASTER 1').trim();
+  if (tagB) tagB.textContent = (c2.caster2Name || 'CASTER 2').trim();
 
   // 1. Theme art background (image or looping video)
   const bgUrl = h.sanitizeMediaUrl(
@@ -2230,21 +2344,26 @@ function renderMapViewScene(root, state, h) {
   const orgName = (mv.orgName || state.tournament?.name || 'LIVEFRAME').trim() || 'LIVEFRAME';
   wrap.querySelector('.sc-mv-watermark').textContent = orgName;
 
-  // 3. Left character cut-out PNG
-  const charUrl = h.sanitizeMediaUrl(
+  // 3. Optional left character poster (OFF by default — no posters in map view)
+  const charUrl = showPoster ? h.sanitizeMediaUrl(
     mv.characterUrl
     || (Array.isArray(brbSlot.characters) && brbSlot.characters[0])
     || (Array.isArray(globalSlot.characters) && globalSlot.characters[0])
     || th.assets?.characterUrl
     || ''
-  );
+  ) : '';
   const charEl = wrap.querySelector('.sc-mv-character');
-  if (charUrl !== lastMapViewCharSig || !charEl.dataset.hydrated) {
+  const charSig = `${showPoster ? 1 : 0}|${charUrl}`;
+  if (charSig !== lastMapViewCharSig || !charEl.dataset.hydrated) {
     charEl.dataset.hydrated = '1';
-    lastMapViewCharSig = charUrl;
-    charEl.innerHTML = charUrl
-      ? `<img src="${h.escapeHtml(charUrl)}" data-theme-img="1" alt="" />`
-      : (h.isPreview ? h.neutralPlaceholderMarkup({ label: 'CHARACTER PNG' }) : '');
+    lastMapViewCharSig = charSig;
+    if (showPoster && charUrl) {
+      charEl.innerHTML = `<img src="${h.escapeHtml(charUrl)}" data-theme-img="1" alt="" />`;
+    } else if (showPoster && h.isPreview) {
+      charEl.innerHTML = h.neutralPlaceholderMarkup({ label: 'POSTER PNG' });
+    } else {
+      charEl.innerHTML = '';
+    }
   }
 
   // 4. Big accent editable title below capture window
@@ -2254,6 +2373,8 @@ function renderMapViewScene(root, state, h) {
   const subEl = wrap.querySelector('.sc-mv-subtitle');
   subEl.textContent = subText;
   subEl.style.display = subText ? '' : 'none';
+
+  rtcLive?.syncMounts?.();
 }
 
 registerScene('mapview', renderMapViewScene);
@@ -2768,6 +2889,16 @@ sync.on('transition', (meta) => {
 });
 sync.on('alert', (alert) => showAlert(alert));
 sync.on('clearAlerts', () => clearAlerts());
+
+// Auto-switch Map View (0/1/2 casters) and Gameplay Facecam (1/2 casters) when live casters join or leave
+document.addEventListener('lf-rtc-slots', () => {
+  if (!currentState) return;
+  if (currentState.overlay?.activeScene === 'mapview' || MODE === 'mapview') {
+    renderCustomScene(currentState);
+  } else {
+    renderFacecam(currentState);
+  }
+});
 
 // Same-origin live theme preview from /operator (works in Staged mode without touching OBS)
 window.addEventListener('message', (ev) => {

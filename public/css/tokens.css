@@ -1,128 +1,95 @@
-/* LiveFrame.OBS Studio — Maroon, Charcoal Grey & Gold Glass Tokens */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap');
+/* LiveFrame.OBS Studio — Clean Unified Design Tokens */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap');
 
 :root {
-  /* Maroon Red, Charcoal Grey & Champagne Gold Palette */
-  --ui-bg: #100c0e;
-  --ui-bg-alt: #18171b;
-  --ui-glass: rgba(29, 20, 24, 0.56);
-  --ui-glass-strong: rgba(24, 16, 20, 0.78);
-  --ui-glass-soft: rgba(255, 236, 199, 0.04);
-  --ui-glass-hover: rgba(212, 175, 55, 0.1);
-  --ui-glass-active: rgba(143, 29, 47, 0.34);
+  /* Clean Matte Graphite Studio Palette */
+  --ui-bg: #0f0f12;
+  --ui-sidebar: #141417;
+  --ui-surface: #18181c;
+  --ui-surface-2: #1f1f24;
+  --ui-surface-hover: #25252b;
+  --ui-input-bg: #111114;
 
-  --ui-sidebar: rgba(20, 15, 18, 0.64);
-  --ui-surface: rgba(31, 24, 28, 0.58);
-  --ui-surface-2: rgba(255, 244, 224, 0.055);
-  --ui-surface-hover: rgba(212, 175, 55, 0.11);
+  --ui-border: #27272d;
+  --ui-border-strong: #35353e;
 
-  /* Brand Palette Primitives */
-  --maroon-deep: #3d0c16;
-  --maroon: #6e1423;
-  --maroon-bright: #8f1d2f;
-  --maroon-glow: rgba(143, 29, 47, 0.42);
+  --ui-text: #f4f4f5;
+  --ui-text-secondary: #b4b4bc;
+  --ui-text-muted: #7c7c86;
 
-  --grey-obsidian: #121215;
-  --grey-charcoal: #1e1f24;
-  --grey-slate: #2d2f36;
-  --grey-silver: #a4a7b0;
+  /* Single Focused Accent (Warm Studio Gold) */
+  --ui-accent: #f0b429;
+  --ui-accent-hover: #f7c948;
+  --ui-accent-soft: rgba(240, 180, 41, 0.14);
+  --ui-on-accent: #14110b;
 
-  --gold-deep: #a88424;
-  --gold: #d4af37;
-  --gold-bright: #f0cb62;
-  --gold-pale: #f7e7b4;
-  --gold-glow: rgba(212, 175, 55, 0.34);
+  /* Semantic Status Colors */
+  --ui-live: #22c55e;
+  --ui-live-soft: rgba(34, 197, 94, 0.14);
+  --ui-warn: #f0b429;
+  --ui-warn-soft: rgba(240, 180, 41, 0.14);
+  --ui-danger: #ef4444;
+  --ui-danger-soft: rgba(239, 68, 68, 0.15);
+  --ui-info: #94a3b8;
 
-  --ui-border: rgba(212, 175, 55, 0.16);
-  --ui-border-strong: rgba(212, 175, 55, 0.32);
-  --ui-border-grey: rgba(164, 167, 176, 0.16);
-  --ui-specular: inset 0 1px 0 rgba(247, 231, 180, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
-  --ui-specular-strong: inset 0 1px 0 rgba(247, 231, 180, 0.34), inset 0 -1px 0 rgba(143, 29, 47, 0.22);
-  --ui-shadow: 0 18px 46px rgba(0, 0, 0, 0.46), 0 4px 14px rgba(24, 6, 10, 0.36);
-  --ui-blur: blur(24px) saturate(155%);
-  --ui-blur-sm: blur(15px) saturate(145%);
-
-  --ui-text: #f7f3ee;
-  --ui-text-secondary: rgba(226, 222, 218, 0.78);
-  --ui-text-muted: rgba(176, 172, 172, 0.58);
-
-  /* Primary Gold -> Warm Amber-Bronze Accent */
-  --ui-accent: #d4af37;
-  --ui-accent-2: #8f1d2f;
-  --ui-accent-grad: linear-gradient(135deg, #f0cb62 0%, #d4af37 52%, #a88424 100%);
-  --ui-accent-hover: linear-gradient(135deg, #f8da80 0%, #e4c14e 52%, #bf982e 100%);
-  --ui-accent-maroon-grad: linear-gradient(135deg, #8f1d2f 0%, #6e1423 58%, #4a0e1b 100%);
-  --ui-accent-soft: rgba(212, 175, 55, 0.16);
-  --ui-on-accent: #180e08;
-
-  /* Semantic Broadcast States */
-  --ui-live: #d4af37;
-  --ui-live-grad: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-  --ui-live-soft: rgba(52, 211, 153, 0.15);
-  --ui-warn: #f0cb62;
-  --ui-warn-soft: rgba(240, 203, 98, 0.15);
-  --ui-danger: #e14962;
-  --ui-danger-soft: rgba(185, 38, 61, 0.24);
-  --ui-info: #c8ccd6;
-
-  /* Studio UI Typography (2+1 Rule) */
-  --ui-font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-  --ui-font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  /* Clean Typography */
+  --ui-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ui-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --ui-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* Smooth Sculpted Radii & Motion */
-  --r-sm: 10px;
-  --r-md: 15px;
-  --r-lg: 22px;
+  /* Consistent Radii & Motion */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
   --r-pill: 999px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Legacy mappings for inline component styles & OBS overlay compatibility */
-  --ff-bg-deep: var(--ui-bg);
-  --ff-bg-panel: var(--ui-surface);
-  --ff-bg-elevated: var(--ui-surface-2);
-  --ff-bg-card: var(--ui-surface-2);
-  --ff-bg-plate: rgba(16, 12, 14, 0.92);
-  --ff-bg-plate-soft: rgba(26, 18, 22, 0.85);
+  /* Overlay Compatibility Tokens */
+  --ff-bg-deep: #0b0d10;
+  --ff-bg-panel: #15171c;
+  --ff-bg-elevated: #1c1f26;
+  --ff-bg-card: #1f222a;
+  --ff-bg-plate: rgba(12, 14, 18, 0.94);
+  --ff-bg-plate-soft: rgba(20, 23, 29, 0.88);
 
-  --ff-border: var(--ui-border);
-  --ff-border-strong: var(--ui-border-strong);
+  --ff-border: #27272d;
+  --ff-border-strong: #3a3a44;
 
-  --ff-text: var(--ui-text);
-  --ff-text-muted: var(--ui-text-secondary);
-  --ff-text-dim: var(--ui-text-muted);
+  --ff-text: #f4f4f5;
+  --ff-text-muted: #a1a1aa;
+  --ff-text-dim: #71717a;
 
-  --ff-accent: #f0cb62;
-  --ff-accent-hot: #8f1d2f;
-  --ff-accent-soft: rgba(212, 175, 55, 0.16);
-  --ff-danger: #e14962;
-  --ff-danger-soft: rgba(185, 38, 61, 0.22);
-  --ff-alive: #34d399;
-  --ff-alive-soft: rgba(52, 211, 153, 0.15);
-  --ff-knocked: #f0cb62;
-  --ff-info: #c8ccd6;
+  --ff-accent: #f0b429;
+  --ff-accent-hot: #d97706;
+  --ff-accent-soft: rgba(240, 180, 41, 0.14);
+  --ff-danger: #ef4444;
+  --ff-danger-soft: rgba(239, 68, 68, 0.16);
+  --ff-alive: #22c55e;
+  --ff-alive-soft: rgba(34, 197, 94, 0.15);
+  --ff-knocked: #f0b429;
+  --ff-info: #94a3b8;
 
-  /* Broadcast Overlay Fonts (kept intact for /overlay) */
+  /* Broadcast Overlay Fonts */
   --font-display: 'Teko', 'Rajdhani', 'Arial Narrow', sans-serif;
-  --font-hud: 'Rajdhani', 'Manrope', system-ui, sans-serif;
-  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-hud: 'Rajdhani', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
-  /* Active Theme Tokens (populated dynamically from state.theme on /overlay) */
-  --th-bg: #0f0b0d;
-  --th-surface: #1b1619;
-  --th-surface-soft: #262024;
-  --th-border: rgba(212, 175, 55, 0.18);
-  --th-border-strong: rgba(212, 175, 55, 0.34);
-  --th-text: #f7f3ee;
-  --th-text-muted: #aba8ac;
-  --th-text-dim: #737077;
-  --th-accent: #d4af37;
-  --th-accent-hot: #8f1d2f;
-  --th-danger: #e14962;
-  --th-alive: #10d98c;
-  --th-knocked: #f0cb62;
-  --th-info: #c8ccd6;
-  --th-on-accent: #180e08;
+  /* Active Theme Defaults (overridden by state.theme on /overlay) */
+  --th-bg: #0c0d10;
+  --th-surface: #15171c;
+  --th-surface-soft: #1d2027;
+  --th-border: rgba(255, 255, 255, 0.1);
+  --th-border-strong: rgba(255, 255, 255, 0.2);
+  --th-text: #f4f4f5;
+  --th-text-muted: #a1a1aa;
+  --th-text-dim: #71717a;
+  --th-accent: #f0b429;
+  --th-accent-hot: #d97706;
+  --th-danger: #ef4444;
+  --th-alive: #22c55e;
+  --th-knocked: #f0b429;
+  --th-info: #94a3b8;
+  --th-on-accent: #14110b;
   --th-font-display: var(--font-display);
   --th-font-hud: var(--font-hud);
   --th-font-body: var(--font-body);

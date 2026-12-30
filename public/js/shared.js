@@ -336,15 +336,18 @@ export function createDefaultMapViewScene() {
     bgUrl: '',
     dimOpacity: 0.38,
     characterUrl: '',
+    showPoster: false,     // no posters by default in map view
+    casterMode: 'auto',    // 'auto' | '0' | '1' | '2'
   };
 }
 
 export function createDefaultFacecam() {
   return {
     corner: 'bottom-left', // 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right'
-    size: 400,             // px on 1920x1080 canvas (220..560)
+    size: 240,             // compact px on 1920x1080 canvas (160..420)
+    casterMode: 'auto',    // 'auto' | '1' | '2'
     showNameTag: true,
-    nameTag: 'PLAYER',
+    nameTag: 'CASTER',
     nameTagSub: '',
     showFrame: false,      // off by default so background-removed webcams look natural
     frameStyle: 'corners', // 'corners' | 'minimal'
@@ -436,13 +439,15 @@ export function ensureStateDefaults(candidate) {
   const defFacecam = createDefaultFacecam();
   const rawFacecam = next.overlay.facecam && typeof next.overlay.facecam === 'object' ? next.overlay.facecam : {};
   const validCorners = ['bottom-left', 'bottom-right', 'top-left', 'top-right'];
+  const validFcModes = ['auto', '1', '2'];
   next.overlay.facecam = {
     ...defFacecam,
     ...rawFacecam,
     corner: validCorners.includes(rawFacecam.corner) ? rawFacecam.corner : defFacecam.corner,
     size: Number.isFinite(Number(rawFacecam.size))
-      ? Math.round(Math.min(560, Math.max(220, Number(rawFacecam.size))))
+      ? Math.round(Math.min(420, Math.max(160, Number(rawFacecam.size))))
       : defFacecam.size,
+    casterMode: validFcModes.includes(String(rawFacecam.casterMode)) ? String(rawFacecam.casterMode) : defFacecam.casterMode,
     showNameTag: rawFacecam.showNameTag !== false,
     nameTag: typeof rawFacecam.nameTag === 'string' ? rawFacecam.nameTag.slice(0, 32) : defFacecam.nameTag,
     nameTagSub: typeof rawFacecam.nameTagSub === 'string' ? rawFacecam.nameTagSub.slice(0, 40) : '',
@@ -652,6 +657,10 @@ export function ensureStateDefaults(candidate) {
         ? Math.min(0.85, Math.max(0, Number(rawMapView.dimOpacity)))
         : defScenes.mapview.dimOpacity,
       characterUrl: typeof rawMapView.characterUrl === 'string' ? rawMapView.characterUrl : '',
+      showPoster: Boolean(rawMapView.showPoster),
+      casterMode: ['auto', '0', '1', '2'].includes(String(rawMapView.casterMode))
+        ? String(rawMapView.casterMode)
+        : defScenes.mapview.casterMode,
     },
     slotlist: {
       ...defScenes.slotlist,

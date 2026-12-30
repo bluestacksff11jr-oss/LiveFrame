@@ -4065,20 +4065,31 @@ body.bg-checker {
   user-select: none;
 }
 
-/* Left: uploaded character PNG cut-out */
+/* Left: optional character PNG poster (OFF by default — no posters in map view) */
 .sc-mv-character {
+  display: none;
   position: absolute;
-  left: 36px;
+  left: 16px;
   bottom: 0;
-  width: 940px;
-  height: 980px;
+  width: 390px;
+  height: 920px;
   z-index: 3;
-  display: flex;
   align-items: flex-end;
   justify-content: center;
   pointer-events: none;
   animation: startingCharFloat 6.2s ease-in-out infinite;
   will-change: transform;
+}
+.sc-mapview.mv-has-poster .sc-mv-character {
+  display: flex;
+}
+.sc-mapview.mv-mode-none.mv-has-poster .sc-mv-character {
+  left: 48px;
+  width: 900px;
+  height: 960px;
+}
+.sc-mapview.mv-mode-duo .sc-mv-character {
+  display: none !important;
 }
 .sc-mv-character img {
   max-width: 100%;
@@ -4091,10 +4102,95 @@ body.bg-checker {
   filter: drop-shadow(0 28px 56px color-mix(in srgb, var(--th-bg) 82%, transparent));
 }
 .sc-mv-character .theme-placeholder {
-  width: 520px;
-  height: 700px;
+  width: 320px;
+  height: 540px;
   margin-bottom: 64px;
   opacity: 0.65;
+}
+
+/* Map View caster cam slots (0 hidden, 1 beside poster/map, 2 stacked top & bottom) */
+.sc-mv-cam {
+  position: absolute;
+  display: none;
+  z-index: 4;
+  background: transparent !important;
+  pointer-events: none;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.sc-mv-cam-frame {
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid var(--th-accent);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  z-index: 3;
+  pointer-events: none;
+}
+.sc-mv-cam-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 6px 14px;
+  background: rgba(12, 12, 15, 0.84);
+  border-left: 3px solid var(--th-accent);
+  color: #fff;
+  font-family: var(--th-font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 0 6px 6px 0;
+  z-index: 4;
+}
+.rtc-clip-mv-cam {
+  border-radius: 12px;
+}
+
+/* 1 caster without poster: big clean cam beside map */
+.sc-mapview.mv-mode-solo .sc-mv-cam-a {
+  display: block;
+  left: 60px;
+  top: 135px;
+  width: 910px;
+  height: 680px;
+}
+/* 1 caster WITH poster: caster sits cleanly beside poster (between poster and map) */
+.sc-mapview.mv-mode-solo.mv-has-poster .sc-mv-cam-a {
+  left: 416px;
+  top: 195px;
+  width: 556px;
+  height: 560px;
+}
+
+/* 2 casters: stacked vertically (upside and down), matching map height (75..875 = 800px) */
+.sc-mapview.mv-mode-duo .sc-mv-cam-a {
+  display: block;
+  left: 60px;
+  top: 75px;
+  width: 910px;
+  height: 388px;
+}
+.sc-mapview.mv-mode-duo .sc-mv-cam-b {
+  display: block;
+  left: 60px;
+  top: 487px;
+  width: 910px;
+  height: 388px;
+}
+
+/* Punch transparent OBS holes for active Map View caster cams + map window */
+.sc-mapview.mv-mode-solo .sc-mv-bg-shell {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 135 H970 V815 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 135 H970 V815 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+}
+.sc-mapview.mv-mode-solo.mv-has-poster .sc-mv-bg-shell {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M416 195 H972 V755 H416 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M416 195 H972 V755 H416 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+}
+.sc-mapview.mv-mode-duo .sc-mv-bg-shell {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
 }
 
 /* Right: transparent capture window chamfered frame (scales in) */
@@ -4259,6 +4355,31 @@ body.bg-checker {
   background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Stacked dual-caster layout on gameplay HUD */
+.fc-stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.fc-cell {
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fc-nametag.fc-nametag-compact {
+  bottom: 6px;
+  padding: 3px 8px;
+}
+.fc-nametag.fc-nametag-compact .fc-nt-name {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.fc-nametag.fc-nametag-compact .fc-nt-sub {
+  font-size: 9px;
 }
 
 /* Optional subtle light frame (off by default) */
@@ -5361,430 +5482,71 @@ body.bg-checker {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-/* =====================================================================
-   COLD SUPER ANIMATIONS — CRISP GLACIAL ESPORTS BROADCAST MOTION PACK
-   60fps compositor-only (transform, opacity, clip-path) • Transparent OBS safe
-   ===================================================================== */
-:root {
-  --ice-core: #e0f7ff;
-  --ice-bright: #9ce6ff;
-  --ice-cyan: #38cfff;
-  --ice-deep: rgba(14, 48, 72, 0.58);
-  --cold-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --cold-exit: cubic-bezier(0.7, 0, 0.84, 0);
-}
 
-/* --- 1. Snappy Glacial Layer Entrances --- */
+/* ================= CLEAN UNIFIED BROADCAST MOTION ================= */
 .ov-layer {
   transition:
-    opacity 0.34s var(--cold-ease),
-    transform 0.48s var(--cold-ease),
-    clip-path 0.52s var(--cold-ease),
-    visibility 0.34s;
-}
-
-/* Top Bar: drops & slices horizontally from center-left */
-#layer-topbar {
-  transform: translate3d(0, -24px, 0) scaleX(0.985);
-  clip-path: inset(0 100% 0 0);
-}
-#layer-topbar.visible {
-  transform: translate3d(0, 0, 0) scaleX(1);
-  clip-path: inset(0 0% 0 0);
-}
-
-/* Side Board: razor blade slice from edge */
-#layer-sideboard {
-  transform: translate3d(42px, 0, 0);
-  clip-path: inset(0 0 0 100%);
-}
-#layer-sideboard.pos-left {
-  transform: translate3d(-42px, 0, 0);
-  clip-path: inset(0 100% 0 0);
-}
-#layer-sideboard.visible {
-  transform: translate3d(0, 0, 0);
-  clip-path: inset(0 0 0 0);
-}
-
-/* Lower Third: crisp vertical whip + slant lock */
-#layer-lowerthird {
-  transform: translate3d(-32px, 18px, 0);
-  clip-path: inset(0 100% 0 0);
-}
-#layer-lowerthird.visible {
-  transform: translate3d(0, 0, 0);
-  clip-path: inset(0 0 0 0);
-}
-
-/* Bottom-Right Match # / Map Name Badge */
-#layer-mapbadge {
-  transform: translate3d(28px, 0, 0);
-  clip-path: inset(0 0 0 100%);
-}
-#layer-mapbadge.flipped-left {
-  transform: translate3d(-28px, 0, 0);
-  clip-path: inset(0 100% 0 0);
-}
-#layer-mapbadge.visible {
-  transform: translate3d(0, 0, 0);
-  clip-path: inset(0 0 0 0);
-}
-
-/* Ticker Bar */
-#layer-ticker {
-  transform: translate3d(0, 100%, 0);
-}
-#layer-ticker.visible {
-  transform: translate3d(0, 0, 0);
-}
-
-/* --- 2. Crystalline Ice-Sweep Sheen on Visible Plates --- */
-@keyframes cryoSheen {
-  0% {
-    transform: translate3d(-130%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-  18% { opacity: 0.85; }
-  100% {
-    transform: translate3d(240%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-}
-
-.tb-brand,
-.tb-chip,
-.tb-stat-group,
-.sb-wrap,
-.lt-box,
-.map-badge {
-  position: relative;
-  overflow: hidden;
-}
-
-.tb-brand::after,
-.sb-wrap::after,
-.lt-box::after,
-.map-badge::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 44%;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(156, 230, 255, 0.14) 35%,
-    rgba(224, 247, 255, 0.48) 50%,
-    rgba(156, 230, 255, 0.14) 65%,
-    transparent 100%
-  );
-  transform: translate3d(-130%, 0, 0) skewX(-22deg);
-  opacity: 0;
-  z-index: 5;
-}
-
-#layer-topbar.visible .tb-brand::after {
-  animation: cryoSheen 0.92s var(--cold-ease) 0.16s both;
-}
-#layer-sideboard.visible .sb-wrap::after {
-  animation: cryoSheen 1.15s var(--cold-ease) 0.22s both;
-}
-#layer-lowerthird.visible .lt-box::after {
-  animation: cryoSheen 0.95s var(--cold-ease) 0.18s both;
-}
-#layer-mapbadge.visible .map-badge::after {
-  animation: cryoSheen 0.95s var(--cold-ease) 0.28s both;
-}
-
-/* Subtle cold edge rim glow on core HUD surfaces */
-.tb-brand,
-.tb-chip,
-.tb-stat-group,
-.sb-wrap,
-.map-badge {
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.54),
-    inset 0 1px 0 rgba(224, 247, 255, 0.22),
-    0 0 18px rgba(56, 207, 255, 0.12);
-}
-
-/* --- 3. Living Cold HUD Micro-Animations --- */
-@keyframes cryoLeaderGlide {
-  0% { background-position: -180% 0; }
-  100% { background-position: 260% 0; }
-}
-
-.sb-row.is-leader {
-  background-image:
-    linear-gradient(
-      105deg,
-      transparent 30%,
-      rgba(156, 230, 255, 0.22) 50%,
-      transparent 70%
-    ),
-    linear-gradient(90deg, rgba(255, 170, 0, 0.16), rgba(56, 207, 255, 0.05));
-  background-size: 200% 100%, 100% 100%;
-  animation: cryoLeaderGlide 4.2s ease-in-out infinite;
-}
-
-@keyframes cryoPulseDot {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(156, 230, 255, 0.72), 0 0 10px rgba(255, 46, 68, 0.8);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(0.84);
-    box-shadow: 0 0 0 7px rgba(156, 230, 255, 0), 0 0 4px rgba(255, 46, 68, 0.4);
-  }
-}
-
-.tb-phase-dot {
-  animation: cryoPulseDot 1.6s ease-in-out infinite;
-}
-
-@keyframes cryoKnockFlash {
-  0%, 100% {
-    opacity: 1;
-    transform: skewX(-12deg) scaleY(1);
-    box-shadow: 0 0 12px rgba(255, 170, 0, 0.75);
-  }
-  50% {
-    opacity: 0.35;
-    transform: skewX(-12deg) scaleY(0.82);
-    box-shadow: 0 0 2px rgba(255, 170, 0, 0.2);
-  }
-}
-
-.pip.knocked {
-  animation: cryoKnockFlash 0.82s var(--cold-ease) infinite;
-}
-
-@keyframes cryoAliveGlow {
-  0%, 100% { box-shadow: 0 0 8px rgba(16, 217, 140, 0.5), inset 0 0 4px rgba(224, 247, 255, 0.35); }
-  50% { box-shadow: 0 0 13px rgba(56, 207, 255, 0.55), inset 0 0 5px rgba(224, 247, 255, 0.5); }
-}
-
-.pip.alive {
-  animation: cryoAliveGlow 3.2s ease-in-out infinite;
-}
-
-/* --- 4. Cryo-Snap Knock / Kill / Wipe Alerts + Draining Frost Bar --- */
-@keyframes cryoAlertInRight {
-  0% {
-    opacity: 0;
-    transform: translate3d(68px, 0, 0) scale(0.95);
-    clip-path: inset(0 0 0 100%);
-    filter: brightness(1.65);
-  }
-  42% {
-    opacity: 1;
-    filter: brightness(1.22);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0 0);
-    filter: brightness(1);
-  }
-}
-
-@keyframes cryoAlertInLeft {
-  0% {
-    opacity: 0;
-    transform: translate3d(-68px, 0, 0) scale(0.95);
-    clip-path: inset(0 100% 0 0);
-    filter: brightness(1.65);
-  }
-  42% {
-    opacity: 1;
-    filter: brightness(1.22);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0 0);
-    filter: brightness(1);
-  }
-}
-
-@keyframes cryoAlertOutRight {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(52px, -4px, 0) scale(0.96);
-    clip-path: inset(0 0 0 100%);
-  }
-}
-
-@keyframes cryoAlertOutLeft {
-  0% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    clip-path: inset(0 0 0 0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(-52px, -4px, 0) scale(0.96);
-    clip-path: inset(0 100% 0 0);
-  }
-}
-
-@keyframes cryoAlertTimer {
-  0% { transform: scaleX(1); }
-  100% { transform: scaleX(0); }
+    opacity 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.28s;
 }
 
 .alert-card {
   position: relative;
   overflow: hidden;
-  animation: cryoAlertInRight 0.42s var(--cold-ease) forwards;
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(224, 247, 255, 0.34),
-    0 0 22px rgba(56, 207, 255, 0.16);
+  animation: cleanAlertIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
 #layer-alerts.align-left .alert-card {
-  animation: cryoAlertInLeft 0.42s var(--cold-ease) forwards;
+  animation: cleanAlertInLeft 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-
 .alert-card.exiting {
-  animation: cryoAlertOutRight 0.28s var(--cold-exit) forwards;
+  animation: cleanAlertOut 0.22s ease forwards;
 }
 #layer-alerts.align-left .alert-card.exiting {
-  animation: cryoAlertOutLeft 0.28s var(--cold-exit) forwards;
+  animation: cleanAlertOutLeft 0.22s ease forwards;
 }
 
-/* Crisp draining ice-accent progress bar along bottom edge */
 .alert-card::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2.5px;
-  background: linear-gradient(90deg, var(--ice-core), var(--al-color, var(--ice-cyan)));
+  height: 2px;
+  background: var(--al-color, var(--ff-accent));
   transform-origin: right center;
-  animation: cryoAlertTimer 4.2s linear forwards;
+  animation: cleanAlertBar 4.2s linear forwards;
 }
 #layer-alerts.align-left .alert-card::after {
   transform-origin: left center;
 }
 
-/* Diagonal glint sweep across new knock/kill alerts */
-.alert-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: 48%;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(224, 247, 255, 0.42), transparent);
-  transform: translate3d(-140%, 0, 0) skewX(-24deg);
-  animation: cryoSheen 0.68s var(--cold-ease) 0.08s both;
-  z-index: 3;
+@keyframes cleanAlertIn {
+  from { opacity: 0; transform: translate3d(32px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cleanAlertInLeft {
+  from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes cleanAlertOut {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(28px, 0, 0); }
+}
+@keyframes cleanAlertOutLeft {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to { opacity: 0; transform: translate3d(-28px, 0, 0); }
+}
+@keyframes cleanAlertBar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
-.alert-card.kind-knock {
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 232, 166, 0.36),
-    0 0 22px rgba(255, 170, 0, 0.22);
-}
-.alert-card.kind-kill,
-.alert-card.kind-wiped {
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.64),
-    inset 0 1px 0 rgba(255, 180, 196, 0.34),
-    0 0 24px rgba(255, 46, 68, 0.28);
-}
-.alert-card.kind-firstblood {
-  box-shadow:
-    0 12px 32px rgba(0, 0, 0, 0.64),
-    inset 0 1px 0 rgba(255, 210, 150, 0.4),
-    0 0 26px rgba(255, 107, 0, 0.3);
-}
-
-/* --- 5. Upgrade Stinger Transition to Ultra-Sharp Cryo-Blade Split --- */
-.stinger-overlay.is-closing .stinger-left,
-.stinger-overlay.is-closing .stinger-right {
-  transition: transform var(--stinger-close-ms) var(--cold-ease);
-}
-.stinger-overlay.is-opening .stinger-left,
-.stinger-overlay.is-opening .stinger-right {
-  transition: transform var(--stinger-open-ms) var(--cold-exit);
-}
-
-.stinger-edge {
-  box-shadow:
-    0 0 24px rgba(156, 230, 255, 0.85),
-    0 0 48px rgba(56, 207, 255, 0.52) !important;
-}
-
-.stinger-overlay.is-bursting .stinger-burst-ring {
-  border-color: var(--ice-core) !important;
-  box-shadow: 0 0 36px rgba(156, 230, 255, 0.72), inset 0 0 24px rgba(56, 207, 255, 0.45);
-}
-
-.stinger-overlay.is-bursting .stinger-burst-seam {
-  background: linear-gradient(180deg, transparent, var(--ice-core), var(--ice-cyan), var(--ice-core), transparent) !important;
-  box-shadow: 0 0 32px rgba(156, 230, 255, 0.9);
-}
-
-/* --- 6. Full-Screen Poster & Champion Cold Sheen --- */
-#layer-standings.visible .st2-poster {
-  animation: cryoPosterLock 0.62s var(--cold-ease) both;
-}
-
-@keyframes cryoPosterLock {
-  0% {
-    opacity: 0;
-    transform: translate3d(38px, 0, 0) scale(0.97);
-    filter: brightness(1.3);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: brightness(1);
-  }
-}
-
-.mvp-player-logo {
-  box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.52),
-    0 0 28px rgba(156, 230, 255, 0.24);
-}
-
-/* --- 7. Reduced Motion Safety Net --- */
 @media (prefers-reduced-motion: reduce) {
   .ov-layer,
   .alert-card,
-  .alert-card::before,
-  .alert-card::after,
-  .tb-brand::after,
-  .sb-wrap::after,
-  .lt-box::after,
-  .map-badge::after,
-  .sb-row.is-leader,
-  .tb-phase-dot,
-  .pip.knocked,
-  .pip.alive,
-  #layer-standings.visible .st2-poster {
+  .alert-card::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
-  #layer-topbar,
-  #layer-sideboard,
-  #layer-lowerthird,
-  #layer-mapbadge {
-    clip-path: none !important;
-  }
 }
-

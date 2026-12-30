@@ -186,6 +186,42 @@ function currentBrbSecs(brb) {
   return Math.round(s);
 }
 
+function ensureStartingSceneState() {
+  if (!workState.scenes || typeof workState.scenes !== 'object') workState.scenes = {};
+  if (!workState.scenes.starting || typeof workState.scenes.starting !== 'object') {
+    workState.scenes.starting = {
+      eyebrow: 'STREAM IS',
+      headline: 'STARTING',
+      countdownLabel: 'ACTION STARTS IN',
+      zeroText: 'Starting now',
+      orgName: '',
+      hashtag: '',
+      instagram: '',
+      youtube: '',
+      bgUrl: '',
+      bgLoop: true,
+      bgMuted: true,
+      dimOpacity: 0.35,
+      characterUrl: '',
+      logoUrl: '',
+      countdownSec: 300,
+      countdownRunning: false,
+      countdownUpdatedAt: Date.now(),
+    };
+  }
+  return workState.scenes.starting;
+}
+
+// Keep the BRB slate timer and the Starting Soon scene timer in sync so any control drives both
+function syncCountdownTimers(patch) {
+  const targets = [workState?.overlay?.brb, ensureStartingSceneState()].filter(Boolean);
+  targets.forEach((t) => {
+    if (patch.countdownSec !== undefined) t.countdownSec = patch.countdownSec;
+    if (patch.countdownRunning !== undefined) t.countdownRunning = patch.countdownRunning;
+    if (patch.countdownUpdatedAt !== undefined) t.countdownUpdatedAt = patch.countdownUpdatedAt;
+  });
+}
+
 // ============ SIDEBAR LAYER TOGGLES ============
 const LAYER_DEFS = [
   { key: 'topBar', label: 'Top Match Bar' },
@@ -300,33 +336,33 @@ function renderLivePanel() {
     <div class="match-toolbar">
       <div class="match-toolbar-row">
         <div class="mt-stat">
-          <span class="mt-stat-label">Alive Teams</span>
+          <span class="mt-stat-label">Teams</span>
           <span class="mt-stat-val alive" id="lm-stat-teams">${summary.aliveTeams}/${summary.totalTeams}</span>
         </div>
         <div class="mt-stat">
-          <span class="mt-stat-label">Alive Players</span>
+          <span class="mt-stat-label">Alive</span>
           <span class="mt-stat-val" id="lm-stat-players">${summary.alivePlayers}</span>
         </div>
         <div class="mt-stat">
-          <span class="mt-stat-label">Total Elims</span>
+          <span class="mt-stat-label">Kills</span>
           <span class="mt-stat-val accent" id="lm-stat-kills">${summary.totalKills}</span>
         </div>
 
-        <div class="field" style="width:74px;">
-          <label>Match #</label>
+        <div class="field" style="width:68px;">
+          <label>Match</label>
           <input class="input" id="lm-number" type="number" min="1" max="99" value="${m.number || 1}" />
         </div>
-        <div class="field" style="width:132px;">
+        <div class="field" style="width:128px;">
           <label>Map</label>
           <select class="select" id="lm-map">${mapOptions}</select>
         </div>
 
         <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;color:var(--ui-text-secondary);cursor:pointer;">
-            <input type="checkbox" id="lm-auto-alerts" ${autoAlerts ? 'checked' : ''} /> Auto Alerts
+          <label style="font-size:12px;display:flex;align-items:center;gap:5px;color:var(--ui-text-secondary);cursor:pointer;">
+            <input type="checkbox" id="lm-auto-alerts" ${autoAlerts ? 'checked' : ''} /> Alerts
           </label>
-          <button class="btn btn-sm btn-primary" id="lm-archive" type="button" title="Save match points to Standings & prepare next match">Archive → Next</button>
-          <button class="btn btn-sm btn-danger" id="lm-reset" type="button">Reset Match</button>
+          <button class="btn btn-sm btn-primary" id="lm-archive" type="button" title="Save match points & start next match">Next Match</button>
+          <button class="btn btn-sm btn-ghost" id="lm-reset" type="button">Reset</button>
         </div>
       </div>
 
@@ -337,7 +373,7 @@ function renderLivePanel() {
         </div>
         <div class="zone-clock-box">
           <span id="op-zone-clock" class="zone-clock-val">${formatClock(currentZoneSecs(m))}</span>
-          <button class="btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}" id="lm-timer-toggle" type="button" title="Start or pause zone timer (Space)">${m.zoneRunning ? 'Pause' : 'Start'} <span class="btn-kbd" style="color:inherit;border-color:rgba(255,255,255,0.28);">Space</span></button>
+          <button class="btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}" id="lm-timer-toggle" type="button" title="Start or pause timer (Space)">${m.zoneRunning ? 'Pause' : 'Start'}</button>
         </div>
       </div>
     </div>
@@ -345,29 +381,28 @@ function renderLivePanel() {
     <div class="teams-grid">
       ${(workState.teams || []).map((team) => {
         const stats = getMatchTeamStats(team, t);
-        const placeOpts = [`<option value="0" ${!team.placement ? 'selected' : ''}>—</option>`]
+        const placeOpts = [`<option value="0" ${!team.placement ? 'selected' : ''}>Rank</option>`]
           .concat(Array.from({ length: workState.teams.length }, (_, i) => {
             const rank = i + 1;
             return `<option value="${rank}" ${Number(team.placement) === rank ? 'selected' : ''}>#${rank}</option>`;
           })).join('');
 
         return `
-          <div class="team-ctrl ${stats.eliminated ? 'is-eliminated' : ''} ${team.booyah ? 'is-booyah' : ''}" style="--tc-color:${escapeHtml(team.color || '#ffaa00')}">
+          <div class="team-ctrl ${stats.eliminated ? 'is-eliminated' : ''} ${team.booyah ? 'is-booyah' : ''}" style="--tc-color:${escapeHtml(team.color || '#f0b429')}">
             <div class="tc-head">
               <div class="tc-identity">
-                ${teamBadgeMarkup(team, 34)}
+                ${teamBadgeMarkup(team, 30)}
                 <div class="tc-name-wrap">
                   <div class="tc-tag-row">
-                    <span class="tc-slot">S${team.slot}</span>
-                    <span class="tc-name">${escapeHtml(team.tag)} — ${escapeHtml(team.name)}</span>
+                    <span class="tc-slot">${team.slot}</span>
+                    <span class="tc-name">${escapeHtml(team.tag)}</span>
                   </div>
-                  <div class="tc-meta">Alive: <strong>${stats.alive}/4</strong> • Kills: <strong>${stats.kills}</strong> • Pts: <strong>${stats.totalPts}</strong></div>
+                  <div class="tc-meta">${stats.alive}/4 alive · ${stats.kills} kills · <strong>${stats.totalPts} pts</strong></div>
                 </div>
               </div>
               <div class="tc-quick">
-                <select class="tc-placement-select" data-place-team="${team.id}" title="Locked Match Placement">${placeOpts}</select>
-                <button class="btn btn-sm btn-danger" data-wipe-team="${team.id}" type="button" title="Eliminate entire squad & fire alert">Wipe</button>
-                <button class="btn btn-sm btn-primary" data-booyah-team="${team.id}" type="button" title="Declare Booyah Winner & show banner">Win</button>
+                <button class="btn btn-sm btn-danger" data-wipe-team="${team.id}" type="button" title="Eliminate squad">Wipe</button>
+                <button class="btn btn-sm btn-primary" data-booyah-team="${team.id}" type="button" title="Booyah winner">Win</button>
               </div>
             </div>
 
@@ -389,9 +424,9 @@ function renderLivePanel() {
               `).join('')}
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--ff-text-dim);">
-              <span>Pos Pts: ${stats.placementPts} • Kill Pts: ${stats.killPts}</span>
-              <button class="btn btn-sm" style="padding:2px 6px;font-size:10px;" data-revive-team="${team.id}" type="button">Revive All</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--ui-border);">
+              <select class="tc-placement-select" data-place-team="${team.id}" title="Match placement">${placeOpts}</select>
+              <button class="btn btn-ghost btn-sm" style="height:26px;padding:0 8px;font-size:11px;" data-revive-team="${team.id}" type="button">Revive</button>
             </div>
           </div>
         `;
@@ -604,7 +639,7 @@ function syncZoneStripDom() {
   const toggleBtn = document.getElementById('lm-timer-toggle');
   if (toggleBtn) {
     toggleBtn.className = `btn btn-sm ${m.zoneRunning ? 'btn-danger' : 'btn-live'}`;
-    toggleBtn.innerHTML = `${m.zoneRunning ? 'Pause' : 'Start'} <span class="btn-kbd" style="color:inherit;border-color:rgba(255,255,255,0.28);">Space</span>`;
+    toggleBtn.textContent = m.zoneRunning ? 'Pause' : 'Start';
   }
 }
 
@@ -886,7 +921,7 @@ function renderGraphicsPanel() {
             </button>
           </div>
         </div>
-        <div class="grid-3" style="margin-bottom:10px;">
+        <div class="grid-4" style="margin-bottom:10px;">
           <div class="field">
             <label>Corner Position</label>
             <select class="select" id="fc-corner">
@@ -897,12 +932,20 @@ function renderGraphicsPanel() {
             </select>
           </div>
           <div class="field">
-            <label>Size: <span id="fc-size-val">${fc.size || 400} &times; ${fc.size || 400} px</span></label>
+            <label>Casters</label>
+            <select class="select" id="fc-casters">
+              <option value="auto" ${(fc.casterMode || 'auto') === 'auto' ? 'selected' : ''}>Auto (Live)</option>
+              <option value="1" ${String(fc.casterMode) === '1' ? 'selected' : ''}>1 Caster</option>
+              <option value="2" ${String(fc.casterMode) === '2' ? 'selected' : ''}>2 Casters (Stacked)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Size: <span id="fc-size-val">${fc.size || 240} &times; ${fc.size || 240} px</span></label>
             <div style="display:flex;gap:6px;align-items:center;">
-              <input type="range" id="fc-size" min="220" max="560" step="10" value="${fc.size || 400}" style="flex:1;" />
-              <button class="btn btn-sm" data-fc-size="320" type="button">320</button>
-              <button class="btn btn-sm" data-fc-size="400" type="button">400</button>
-              <button class="btn btn-sm" data-fc-size="480" type="button">480</button>
+              <input type="range" id="fc-size" min="160" max="420" step="10" value="${fc.size || 240}" style="flex:1;" />
+              <button class="btn btn-sm" data-fc-size="180" type="button">180</button>
+              <button class="btn btn-sm" data-fc-size="240" type="button">240</button>
+              <button class="btn btn-sm" data-fc-size="300" type="button">300</button>
             </div>
           </div>
           <div class="field">
@@ -1017,7 +1060,7 @@ function renderGraphicsPanel() {
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm ${ov.brb.countdownRunning ? 'btn-danger' : 'btn-live'}" id="brb-timer-btn" type="button">${ov.brb.countdownRunning ? 'Pause Timer' : 'Start Timer'}</button>
-          <button class="btn btn-sm ${ov.layers.brb ? 'btn-danger' : 'btn-primary'}" id="brb-toggle" type="button">${ov.layers.brb ? 'Hide Starting Screen' : 'Go Live Starting Screen'}</button>
+          <button class="btn btn-sm ${ov.layers.brb ? 'btn-danger' : 'btn-primary'}" id="brb-toggle" type="button">${ov.layers.brb ? 'Hide BRB Slate' : 'Show BRB Slate'}</button>
         </div>
       </div>
 
@@ -1092,8 +1135,12 @@ function renderGraphicsPanel() {
     fc.corner = e.target.value;
     commitChange({ reRender: false });
   });
+  el.querySelector('#fc-casters')?.addEventListener('change', (e) => {
+    fc.casterMode = e.target.value;
+    commitChange({ reRender: false });
+  });
   const applyFacecamSize = (val) => {
-    const clamped = Math.round(Math.min(560, Math.max(220, Number(val) || 400)));
+    const clamped = Math.round(Math.min(420, Math.max(160, Number(val) || 240)));
     fc.size = clamped;
     const slider = el.querySelector('#fc-size');
     if (slider) slider.value = String(clamped);
@@ -1192,19 +1239,25 @@ function renderGraphicsPanel() {
   el.querySelector('#brb-head').addEventListener('input', (e) => { ov.brb.headline = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#brb-sub').addEventListener('input', (e) => { ov.brb.subtext = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#brb-sec').addEventListener('change', (e) => {
-    ov.brb.countdownSec = Math.max(0, Number(e.target.value) || 0);
-    ov.brb.countdownUpdatedAt = Date.now();
+    syncCountdownTimers({
+      countdownSec: Math.max(0, Number(e.target.value) || 0),
+      countdownUpdatedAt: Date.now(),
+    });
     commitChange({ reRender: false });
   });
   el.querySelector('#brb-top').addEventListener('change', (e) => { ov.brb.showTopStandings = e.target.value === '1'; commitChange({ reRender: false }); });
   el.querySelector('#brb-timer-btn').addEventListener('click', () => {
     if (ov.brb.countdownRunning) {
-      ov.brb.countdownSec = currentBrbSecs(ov.brb);
-      ov.brb.countdownRunning = false;
+      syncCountdownTimers({
+        countdownSec: currentBrbSecs(ov.brb),
+        countdownRunning: false,
+      });
     } else {
-      ov.brb.countdownSec = Math.max(0, Number(el.querySelector('#brb-sec').value) || 0);
-      ov.brb.countdownRunning = true;
-      ov.brb.countdownUpdatedAt = Date.now();
+      syncCountdownTimers({
+        countdownSec: Math.max(0, Number(el.querySelector('#brb-sec').value) || 0),
+        countdownRunning: true,
+        countdownUpdatedAt: Date.now(),
+      });
     }
     commitChange();
   });
@@ -1702,7 +1755,7 @@ function renderObsPanel() {
   el.innerHTML = `
     <div class="card">
       <div class="card-title">Your 2 Broadcast URLs <span class="meta">Controls separate · Everything else in one URL</span></div>
-      <div class="url-row" style="border-color:rgba(212,175,55,0.38);background:rgba(110,20,35,0.18);">
+      <div class="url-row is-primary">
         <div class="url-info">
           <div class="url-name">1. Overlay Controls Only (Private)</div>
           <span class="url-code">${escapeHtml(controlsUrl)}</span>
@@ -1711,7 +1764,7 @@ function renderObsPanel() {
           <button class="btn btn-sm" data-copy-url="${escapeHtml(controlsUrl)}" type="button">Copy URL</button>
         </div>
       </div>
-      <div class="url-row" style="border-color:rgba(240,203,98,0.48);background:rgba(212,175,55,0.1);">
+      <div class="url-row is-highlight">
         <div class="url-info">
           <div class="url-name">2. All-in-One Broadcast + Casters Join (OBS &amp; Casters)</div>
           <span class="url-code">${escapeHtml(allInOneUrl)}</span>
@@ -1752,11 +1805,11 @@ function renderObsPanel() {
 
     <div class="card">
       <div class="card-title">Optional Separate OBS Source URLs <span class="meta">Width: 1920 • Height: 1080 • Transparent by default</span></div>
-      <div style="margin-bottom:12px;padding:10px 14px;background:rgba(110,20,35,0.24);border:1px solid rgba(212,175,55,0.34);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);line-height:1.45;">
-        <strong style="color:var(--ff-accent);">Local OBS webcam / map fallback (optional):</strong>
+      <div class="note-box">
+        <strong style="color:var(--ui-accent);">Local OBS webcam / map fallback (optional):</strong>
         If you ever want to use a local OBS <strong>Video Capture Device</strong> or <strong>Game Capture</strong> instead of the built-in live join, put the Browser Source <strong>on top</strong> in OBS and your live camera/map <strong>underneath it</strong>. Empty cutouts stay 100% transparent.
       </div>
-      ${healthInfo.lanUrls?.length ? `<div style="margin-bottom:12px;padding:10px 14px;background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.32);border-radius:10px;font-size:12.5px;color:var(--ui-text-secondary);">LAN Controls: <code style="color:#f7e7b4">${escapeHtml(healthInfo.lanUrls[0])}/operator</code> &nbsp;·&nbsp; LAN Broadcast + Casters: <code style="color:#f0cb62">${escapeHtml(healthInfo.lanUrls[0])}/overlay</code></div>` : ''}
+      ${healthInfo.lanUrls?.length ? `<div class="note-box">LAN Controls: <code>${escapeHtml(healthInfo.lanUrls[0])}/operator</code> &nbsp;·&nbsp; LAN Broadcast + Casters: <code>${escapeHtml(healthInfo.lanUrls[0])}/overlay</code></div>` : ''}
       ${sources.map((s) => `
         <div class="url-row">
           <div class="url-info">
@@ -2705,7 +2758,7 @@ function renderBannersPanel() {
     <div class="grid-2">
       <div class="card">
         <div class="card-title">
-          <span>Starting Soon / Be Ready / Countdown</span>
+          <span>BRB / Intermission Slate (Shared Timer)</span>
           <span class="meta" id="bn-brb-clock" style="font-variant-numeric:tabular-nums;color:var(--ff-accent);font-weight:700;">${formatClock(currentBrbSecs(brb))}</span>
         </div>
 
@@ -2773,7 +2826,7 @@ function renderBannersPanel() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm ${brb.countdownRunning ? 'btn-danger' : 'btn-live'}" id="bn-brb-start" type="button">${brb.countdownRunning ? 'Pause Timer' : 'Start Timer'}</button>
           <button class="btn btn-sm" id="bn-brb-reset" type="button">Reset Timer</button>
-          <button class="btn btn-sm ${ov.layers.brb ? 'btn-danger' : 'btn-primary'}" id="bn-brb-live" type="button" style="margin-left:auto;">${ov.layers.brb ? 'Hide Starting Screen' : 'Go Live Starting Screen'}</button>
+          <button class="btn btn-sm ${ov.layers.brb ? 'btn-danger' : 'btn-primary'}" id="bn-brb-live" type="button" style="margin-left:auto;">${ov.layers.brb ? 'Hide BRB Slate' : 'Show BRB Slate'}</button>
         </div>
       </div>
 
@@ -3148,10 +3201,25 @@ function renderBannersPanel() {
           </div>
         </div>
 
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;margin-bottom:14px;background:rgba(16,217,140,0.07);border:1px solid rgba(16,217,140,0.28);border-radius:8px;font-size:12px;color:var(--ui-text-secondary);">
-          <strong style="color:#10d98c;">LIVE GAME MAP WINDOW (no MP4 upload needed):</strong>
-          <span>Place your live <strong>Game / Window / Display Capture</strong> <em>below</em> this Browser Source at <code>X:1030 Y:75 W:840 H:800</code>. The cut-corner window stays 100% transparent.</span>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;margin-bottom:14px;background:rgba(240,180,41,0.08);border:1px solid rgba(240,180,41,0.28);border-radius:8px;font-size:12px;color:var(--ui-text-secondary);">
+          <strong style="color:var(--ff-accent);">MAP VIEW LAYOUT:</strong>
+          <span>No posters by default. Place live map at <code>X:1030 Y:75 W:840 H:800</code>. With <strong>1 caster</strong>, the cam sits beside the map/poster; with <strong>2 casters</strong>, they stack top &amp; bottom.</span>
           <button class="btn btn-sm" data-copy-coords="X: 1030, Y: 75, Width: 840, Height: 800" type="button" style="margin-left:auto;">Copy Coords</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;align-items:end;">
+          <div class="field">
+            <label>Caster Layout</label>
+            <select class="select" id="mv-casters">
+              <option value="auto" ${(mv.casterMode || 'auto') === 'auto' ? 'selected' : ''}>Auto (Live Casters)</option>
+              <option value="0" ${String(mv.casterMode) === '0' ? 'selected' : ''}>No Casters</option>
+              <option value="1" ${String(mv.casterMode) === '1' ? 'selected' : ''}>1 Caster (Beside Poster/Map)</option>
+              <option value="2" ${String(mv.casterMode) === '2' ? 'selected' : ''}>2 Casters (Top &amp; Bottom)</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;height:36px;">
+            <input type="checkbox" id="mv-show-poster" ${mv.showPoster ? 'checked' : ''} /> Show Character Poster (off by default)
+          </label>
         </div>
 
         <div class="grid-2" style="margin-bottom:14px;">
@@ -3497,36 +3565,47 @@ function renderBannersPanel() {
     commitChange({ reRender: false });
   });
   el.querySelector('#bn-brb-sec').addEventListener('change', (e) => {
-    brb.countdownSec = Math.max(0, Number(e.target.value) || 0);
-    brb.countdownUpdatedAt = Date.now();
+    const secs = Math.max(0, Number(e.target.value) || 0);
+    syncCountdownTimers({ countdownSec: secs, countdownUpdatedAt: Date.now() });
+    const stSecEl = el.querySelector('#st-sec');
+    if (stSecEl) stSecEl.value = String(secs);
     commitChange({ reRender: false });
   });
   el.querySelectorAll('[data-brb-dur]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const secs = Number(btn.dataset.brbDur) || 180;
-      brb.countdownSec = secs;
-      brb.countdownUpdatedAt = Date.now();
+      syncCountdownTimers({ countdownSec: secs, countdownUpdatedAt: Date.now() });
       el.querySelector('#bn-brb-sec').value = String(secs);
+      const stSecEl = el.querySelector('#st-sec');
+      if (stSecEl) stSecEl.value = String(secs);
       commitChange({ reRender: false });
       const clk = document.getElementById('bn-brb-clock');
       if (clk) clk.textContent = formatClock(secs);
+      const stClk = document.getElementById('sc-st-op-clock');
+      if (stClk) stClk.textContent = formatClock(secs);
     });
   });
   el.querySelector('#bn-brb-start').addEventListener('click', () => {
     if (brb.countdownRunning) {
-      brb.countdownSec = currentBrbSecs(brb);
-      brb.countdownRunning = false;
+      syncCountdownTimers({
+        countdownSec: currentBrbSecs(brb),
+        countdownRunning: false,
+      });
     } else {
-      brb.countdownSec = Math.max(0, Number(el.querySelector('#bn-brb-sec').value) || 0);
-      brb.countdownRunning = true;
-      brb.countdownUpdatedAt = Date.now();
+      syncCountdownTimers({
+        countdownSec: Math.max(0, Number(el.querySelector('#bn-brb-sec').value) || 0),
+        countdownRunning: true,
+        countdownUpdatedAt: Date.now(),
+      });
     }
     commitChange();
   });
   el.querySelector('#bn-brb-reset').addEventListener('click', () => {
-    brb.countdownRunning = false;
-    brb.countdownSec = Math.max(0, Number(el.querySelector('#bn-brb-sec').value) || 180);
-    brb.countdownUpdatedAt = Date.now();
+    syncCountdownTimers({
+      countdownRunning: false,
+      countdownSec: Math.max(0, Number(el.querySelector('#bn-brb-sec').value) || 180),
+      countdownUpdatedAt: Date.now(),
+    });
     commitChange();
   });
   el.querySelector('#bn-brb-live').addEventListener('click', () => {
@@ -3636,36 +3715,47 @@ function renderBannersPanel() {
     commitChange({ reRender: false });
   });
   el.querySelector('#st-sec')?.addEventListener('change', (e) => {
-    st.countdownSec = Math.max(0, Number(e.target.value) || 0);
-    st.countdownUpdatedAt = Date.now();
+    const secs = Math.max(0, Number(e.target.value) || 0);
+    syncCountdownTimers({ countdownSec: secs, countdownUpdatedAt: Date.now() });
+    const bnSecEl = el.querySelector('#bn-brb-sec');
+    if (bnSecEl) bnSecEl.value = String(secs);
     commitChange({ reRender: false });
   });
   el.querySelectorAll('[data-st-dur]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const secs = Number(btn.dataset.stDur) || 300;
-      st.countdownSec = secs;
-      st.countdownUpdatedAt = Date.now();
+      syncCountdownTimers({ countdownSec: secs, countdownUpdatedAt: Date.now() });
       el.querySelector('#st-sec').value = String(secs);
+      const bnSecEl = el.querySelector('#bn-brb-sec');
+      if (bnSecEl) bnSecEl.value = String(secs);
       commitChange({ reRender: false });
       const clk = document.getElementById('sc-st-op-clock');
       if (clk) clk.textContent = formatClock(secs);
+      const brbClk = document.getElementById('bn-brb-clock');
+      if (brbClk) brbClk.textContent = formatClock(secs);
     });
   });
   el.querySelector('#st-start')?.addEventListener('click', () => {
     if (st.countdownRunning) {
-      st.countdownSec = currentBrbSecs(st);
-      st.countdownRunning = false;
+      syncCountdownTimers({
+        countdownSec: currentBrbSecs(st),
+        countdownRunning: false,
+      });
     } else {
-      st.countdownSec = Math.max(0, Number(el.querySelector('#st-sec').value) || 0);
-      st.countdownRunning = true;
-      st.countdownUpdatedAt = Date.now();
+      syncCountdownTimers({
+        countdownSec: Math.max(0, Number(el.querySelector('#st-sec').value) || 0),
+        countdownRunning: true,
+        countdownUpdatedAt: Date.now(),
+      });
     }
     commitChange();
   });
   el.querySelector('#st-reset')?.addEventListener('click', () => {
-    st.countdownRunning = false;
-    st.countdownSec = Math.max(0, Number(el.querySelector('#st-sec').value) || 300);
-    st.countdownUpdatedAt = Date.now();
+    syncCountdownTimers({
+      countdownRunning: false,
+      countdownSec: Math.max(0, Number(el.querySelector('#st-sec').value) || 300),
+      countdownUpdatedAt: Date.now(),
+    });
     commitChange();
   });
 
@@ -3798,6 +3888,8 @@ function renderBannersPanel() {
     commitChange();
     if (prev) deleteMediaFile(prev);
   });
+  el.querySelector('#mv-casters')?.addEventListener('change', (e) => { mv.casterMode = e.target.value; commitChange({ reRender: false }); });
+  el.querySelector('#mv-show-poster')?.addEventListener('change', (e) => { mv.showPoster = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#mv-title')?.addEventListener('input', (e) => { mv.title = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#mv-subtitle')?.addEventListener('input', (e) => { mv.subtitle = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#mv-org')?.addEventListener('input', (e) => { mv.orgName = e.target.value; commitChange({ reRender: false }); });

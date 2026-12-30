@@ -219,15 +219,41 @@ export function initRtcLiveOverlay(sync, { isPreview = false, mode = 'master' } 
     return true;
   }
 
+  let lastActiveSlotsKey = '';
+
+  function findLivePeerForSlot(slot) {
+    const peer = findPeerForSlot(slot);
+    if (!peer) return null;
+    const isSelf = Boolean(peer.clientId === sync.clientId && selfPublished && selfStream);
+    const stream = isSelf ? selfStream : remoteStreams.get(peer.clientId);
+    const hasVideoTrack = Boolean(stream && stream.getVideoTracks().some((t) => t.readyState === 'live'));
+    if (!stream || peer.video === false || !hasVideoTrack) return null;
+    return { peer, stream, isSelf };
+  }
+
   function syncMounts() {
+    // Track live slots with active video so Map View and Gameplay Facecam can auto-switch 0/1/2 caster layouts
+    const liveSlotSet = new Set();
+    for (const p of peers) {
+      if (p && p.slot && findLivePeerForSlot(p.slot)) liveSlotSet.add(p.slot);
+    }
+    const activeSlots = Array.from(liveSlotSet).sort();
+    const activeKey = activeSlots.join(',');
+    if (activeKey !== lastActiveSlotsKey) {
+      lastActiveSlotsKey = activeKey;
+      document.documentElement.dataset.rtcActiveSlots = activeKey;
+      document.dispatchEvent(new CustomEvent('lf-rtc-slots', { detail: { slots: activeSlots } }));
+    }
+
     const mounts = document.querySelectorAll('[data-rtc-slot]');
     for (const mount of mounts) {
       const slot = mount.dataset.rtcSlot;
-      const peer = findPeerForSlot(slot);
-      const isSelf = Boolean(peer && peer.clientId === sync.clientId && selfPublished && selfStream);
-      const stream = isSelf ? selfStream : (peer ? remoteStreams.get(peer.clientId) : null);
-      const hasVideoTrack = Boolean(stream && stream.getVideoTracks().some((t) => t.readyState === 'live'));
-      const showVideo = Boolean(peer && stream && peer.video !== false && hasVideoTrack);
+      const fallbackSlot = mount.dataset.rtcFallback || '';
+      const resolved = findLivePeerForSlot(slot) || (fallbackSlot ? findLivePeerForSlot(fallbackSlot) : null);
+      const showVideo = Boolean(resolved);
+      const peer = resolved ? resolved.peer : null;
+      const stream = resolved ? resolved.stream : null;
+      const isSelf = resolved ? resolved.isSelf : false;
 
       const frameParent = mount.closest('.obs-hole');
       if (frameParent) {
