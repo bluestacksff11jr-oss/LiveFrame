@@ -1057,14 +1057,9 @@ function renderGraphicsPanel() {
         </div>
         <div class="field" style="margin-bottom:8px;"><label>Headline</label><input class="input" id="brb-head" value="${escapeHtml(ov.brb.headline)}" /></div>
         <div class="field" style="margin-bottom:8px;"><label>Subtext</label><input class="input" id="brb-sub" value="${escapeHtml(ov.brb.subtext)}" /></div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <div class="field"><label>Set Countdown (sec)</label><input class="input" id="brb-sec" type="number" min="0" value="${currentBrbSecs(ov.brb)}" /></div>
-          <div class="field"><label>Show Top 3 Teaser</label>
-            <select class="select" id="brb-top">
-              <option value="1" ${ov.brb.showTopStandings ? 'selected' : ''}>Yes</option>
-              <option value="0" ${!ov.brb.showTopStandings ? 'selected' : ''}>No</option>
-            </select>
-          </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Set Countdown (sec)</label>
+          <input class="input" id="brb-sec" type="number" min="0" value="${currentBrbSecs(ov.brb)}" />
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-sm ${ov.brb.countdownRunning ? 'btn-danger' : 'btn-live'}" id="brb-timer-btn" type="button">${ov.brb.countdownRunning ? 'Pause Timer' : 'Start Timer'}</button>
@@ -1253,7 +1248,6 @@ function renderGraphicsPanel() {
     });
     commitChange({ reRender: false });
   });
-  el.querySelector('#brb-top').addEventListener('change', (e) => { ov.brb.showTopStandings = e.target.value === '1'; commitChange({ reRender: false }); });
   el.querySelector('#brb-timer-btn').addEventListener('click', () => {
     if (ov.brb.countdownRunning) {
       syncCountdownTimers({
@@ -2652,7 +2646,7 @@ function applyBrbPreset(preset) {
     brb.showText = true;
     brb.showTimer = true;
     brb.showLogo = true;
-    brb.showTopStandings = true;
+    brb.showTopStandings = false;
     brb.dimOpacity = 0.45;
   } else if (preset === 'beready') {
     brb.headline = 'BE READY';
@@ -2668,7 +2662,7 @@ function applyBrbPreset(preset) {
     brb.showText = true;
     brb.showTimer = true;
     brb.showLogo = true;
-    brb.showTopStandings = true;
+    brb.showTopStandings = false;
     brb.dimOpacity = 0.5;
   } else if (preset === 'loading') {
     brb.headline = 'MATCH LOADING';
@@ -2816,7 +2810,6 @@ function renderBannersPanel() {
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-show-logo" ${brb.showLogo !== false ? 'checked' : ''} /> Logo</label>
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-show-text" ${brb.showText !== false ? 'checked' : ''} /> Text</label>
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-show-timer" ${brb.showTimer !== false ? 'checked' : ''} /> Timer</label>
-          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-show-top" ${brb.showTopStandings ? 'checked' : ''} /> Top 3</label>
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-loop" ${brb.bgLoop !== false ? 'checked' : ''} /> Loop</label>
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="bn-brb-muted" ${brb.bgMuted !== false ? 'checked' : ''} /> Mute</label>
         </div>
@@ -3572,7 +3565,6 @@ function renderBannersPanel() {
   el.querySelector('#bn-brb-show-logo').addEventListener('change', (e) => { brb.showLogo = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#bn-brb-show-text').addEventListener('change', (e) => { brb.showText = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#bn-brb-show-timer').addEventListener('change', (e) => { brb.showTimer = e.target.checked; commitChange({ reRender: false }); });
-  el.querySelector('#bn-brb-show-top').addEventListener('change', (e) => { brb.showTopStandings = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#bn-brb-loop').addEventListener('change', (e) => { brb.bgLoop = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#bn-brb-muted').addEventListener('change', (e) => { brb.bgMuted = e.target.checked; commitChange({ reRender: false }); });
   el.querySelector('#bn-brb-fit').addEventListener('change', (e) => { brb.bgFit = e.target.value; commitChange(); });

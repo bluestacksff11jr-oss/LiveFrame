@@ -1505,7 +1505,6 @@ function renderBRB(state) {
 
   const brb = state.overlay?.brb || {};
   const secs = computeBrbRemaining(brb);
-  const top3 = computeOverallStandings(state, false).slice(0, 3);
   const safeBg = sanitizeMediaUrl(brb.bgUrl || '');
   const safeLogo = resolveOfficialLogo(state);
   const dim = Number.isFinite(Number(brb.dimOpacity)) ? Math.min(0.85, Math.max(0, Number(brb.dimOpacity))) : 0.45;
@@ -1545,21 +1544,6 @@ function renderBRB(state) {
   const eyebrowText = (brb.eyebrow || '').trim()
     || `${state.tournament?.name || 'FREE FIRE TOURNAMENT'}${state.tournament?.stage ? ` • ${state.tournament.stage}` : ''}`;
 
-  const topHtml = brb.showTopStandings
-    ? `<div class="brb-bottom">
-        ${top3.map((r, i) => `
-          <div class="brb-top-card" style="border-left-color:${escapeHtml(r.team.color || '#ffaa00')}">
-            <div class="brb-top-rank">#${i + 1}</div>
-            ${teamBadgeMarkup(r.team, 46)}
-            <div>
-              <div class="brb-top-name">${escapeHtml(r.team.tag)}</div>
-              <div class="brb-top-pts">${r.totalPts} PTS • ${r.booyahs} BOOYAH</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>`
-    : '';
-
   inner.innerHTML = `
     ${showLogo ? `<img class="brb-logo" src="${escapeHtml(safeLogo)}" style="height:${logoSize}px" alt="" />` : ''}
     ${showText ? `
@@ -1568,7 +1552,6 @@ function renderBRB(state) {
       ${brb.subtext ? `<div class="brb-sub">${escapeHtml(brb.subtext)}</div>` : ''}
     ` : ''}
     ${showTimer ? `<div class="brb-timer" id="live-brb-clock">${formatClock(secs)}</div>` : ''}
-    ${topHtml}
   `;
 }
 
