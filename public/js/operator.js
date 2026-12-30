@@ -3206,6 +3206,7 @@ function renderBannersPanel() {
       const mv = workState.scenes.mapview;
       const mvBg = sanitizeMediaUrl(mv.bgUrl || '');
       const mvChar = sanitizeMediaUrl(mv.characterUrl || '');
+      const mvBanners = Array.isArray(mv.bannerUrls) ? mv.bannerUrls.map((u) => sanitizeMediaUrl(u)).filter(Boolean) : [];
       const mvUrl = `${window.location.origin}/overlay?mode=mapview`;
       return `
       <div class="card">
@@ -3220,7 +3221,7 @@ function renderBannersPanel() {
 
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;margin-bottom:14px;background:rgba(240,180,41,0.08);border:1px solid rgba(240,180,41,0.28);border-radius:8px;font-size:12px;color:var(--ui-text-secondary);">
           <strong style="color:var(--ff-accent);">MAP VIEW LAYOUT:</strong>
-          <span>No posters by default. Place live map at <code>X:1030 Y:75 W:840 H:800</code>. With <strong>1 caster</strong>, the cam sits beside the map/poster; with <strong>2 casters</strong>, they stack top &amp; bottom.</span>
+          <span><strong>1 caster</strong>: 1 box beside map. <strong>2 casters</strong>: 2 boxes stacked up &amp; down. <strong>0 casters</strong>: shows uploaded banner(s) beside map (or full 16:9 frame if none). Map: <code>X:1030 Y:75 W:840 H:800</code> (wide: <code>X:160 Y:48 W:1600 H:900</code>).</span>
           <button class="btn btn-sm" data-copy-coords="X: 1030, Y: 75, Width: 840, Height: 800" type="button" style="margin-left:auto;">Copy Coords</button>
         </div>
 
@@ -3229,14 +3230,57 @@ function renderBannersPanel() {
             <label>Caster Layout</label>
             <select class="select" id="mv-casters">
               <option value="auto" ${(mv.casterMode || 'auto') === 'auto' ? 'selected' : ''}>Auto (Live Casters)</option>
-              <option value="0" ${String(mv.casterMode) === '0' ? 'selected' : ''}>No Casters</option>
-              <option value="1" ${String(mv.casterMode) === '1' ? 'selected' : ''}>1 Caster (Beside Poster/Map)</option>
-              <option value="2" ${String(mv.casterMode) === '2' ? 'selected' : ''}>2 Casters (Top &amp; Bottom)</option>
+              <option value="0" ${String(mv.casterMode) === '0' ? 'selected' : ''}>No Casters (Show Banner / Wide Map)</option>
+              <option value="1" ${String(mv.casterMode) === '1' ? 'selected' : ''}>1 Caster (1 Box Beside Map)</option>
+              <option value="2" ${String(mv.casterMode) === '2' ? 'selected' : ''}>2 Casters (2 Boxes Up &amp; Down)</option>
             </select>
           </div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;height:36px;">
             <input type="checkbox" id="mv-show-poster" ${mv.showPoster ? 'checked' : ''} /> Show Character Poster (off by default)
           </label>
+        </div>
+
+        <div class="upload-slot-box" style="margin-bottom:14px;">
+          <div class="upload-slot-head" style="flex-wrap:wrap;gap:8px;">
+            <div>
+              <div class="upload-slot-title">No-Caster Banners (Shown Beside Map When No Casters Are Live)</div>
+              <div class="upload-slot-hint">Upload 1 or more images / videos · X:60 Y:75 W:910 H:800</div>
+            </div>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+              <input type="checkbox" id="mv-show-banner" ${mv.showBanner !== false ? 'checked' : ''} /> Show Banner
+            </label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;">
+            <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+              + Upload Banner(s)
+              <input type="file" id="mv-banner-file" accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.webm" multiple style="display:none;" />
+            </label>
+            <select class="select" id="mv-banner-pick" style="flex:1;min-width:150px;">
+              <option value="">+ Add from Media Library…</option>
+              ${(workState.media?.banners || []).map((b) => `<option value="${escapeHtml(b.url)}">${escapeHtml(b.name || b.url)}</option>`).join('')}
+            </select>
+            <select class="select" id="mv-banner-fit" style="width:auto;min-width:140px;" title="Banner Fit">
+              <option value="contain" ${(mv.bannerFit || 'contain') === 'contain' ? 'selected' : ''}>Contain (Full)</option>
+              <option value="cover" ${mv.bannerFit === 'cover' ? 'selected' : ''}>Cover (Fill)</option>
+            </select>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ui-text-secondary);">
+              Rotate
+              <input type="number" class="input" id="mv-banner-rotate" min="3" max="60" value="${Number(mv.bannerRotateSec) || 8}" style="width:58px;padding:4px 6px;" />s
+            </label>
+            ${mvBanners.length ? `<button class="btn btn-sm btn-danger" id="mv-banner-clear" type="button">Clear All</button>` : ''}
+          </div>
+          ${mvBanners.length ? `
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px;">
+              ${mvBanners.map((url, idx) => `
+                <div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--ui-border-strong);background:#0c1018;aspect-ratio:16/10;">
+                  ${isVideoUrl(url)
+                    ? `<video src="${escapeHtml(url)}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;"></video>`
+                    : `<img src="${escapeHtml(url)}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;" />`}
+                  <button class="btn btn-sm btn-danger" type="button" data-mv-banner-remove="${idx}" title="Remove banner" style="position:absolute;top:4px;right:4px;padding:1px 6px;min-height:0;line-height:1.3;">×</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<div style="font-size:12px;color:var(--ui-text-muted);padding:6px 0;">No banners uploaded yet — upload a banner to fill the left side beside the map when casters are away.</div>`}
         </div>
 
         <div class="grid-2" style="margin-bottom:14px;">
@@ -3906,6 +3950,59 @@ function renderBannersPanel() {
   });
   el.querySelector('#mv-casters')?.addEventListener('change', (e) => { mv.casterMode = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#mv-show-poster')?.addEventListener('change', (e) => { mv.showPoster = e.target.checked; commitChange({ reRender: false }); });
+  el.querySelector('#mv-show-banner')?.addEventListener('change', (e) => { mv.showBanner = e.target.checked; commitChange({ reRender: false }); });
+  el.querySelector('#mv-banner-fit')?.addEventListener('change', (e) => { mv.bannerFit = e.target.value === 'cover' ? 'cover' : 'contain'; commitChange({ reRender: false }); });
+  el.querySelector('#mv-banner-rotate')?.addEventListener('change', (e) => {
+    const v = Math.min(60, Math.max(3, Math.round(Number(e.target.value) || 8)));
+    mv.bannerRotateSec = v;
+    e.target.value = String(v);
+    commitChange({ reRender: false });
+  });
+  el.querySelector('#mv-banner-file')?.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    if (!Array.isArray(mv.bannerUrls)) mv.bannerUrls = [];
+    let added = 0;
+    for (const file of files) {
+      if (mv.bannerUrls.length >= 12) break;
+      const uploaded = await uploadMediaFile(file, { allowVideo: true });
+      if (!uploaded) continue;
+      const entry = addBannerEntry(uploaded, file.name.replace(/\.[^.]+$/, ''));
+      if (!mv.bannerUrls.includes(entry.url)) {
+        mv.bannerUrls.push(entry.url);
+        added++;
+      }
+    }
+    if (added > 0) {
+      mv.showBanner = true;
+      commitChange();
+      toast(`Added ${added} banner${added > 1 ? 's' : ''} to Map View`, 'ok');
+    }
+  });
+  el.querySelector('#mv-banner-pick')?.addEventListener('change', (e) => {
+    const url = e.target.value;
+    e.target.value = '';
+    if (!url) return;
+    if (!Array.isArray(mv.bannerUrls)) mv.bannerUrls = [];
+    if (mv.bannerUrls.length >= 12) { toast('Max 12 banners in Map View', 'warn'); return; }
+    if (!mv.bannerUrls.includes(url)) {
+      mv.bannerUrls.push(url);
+      mv.showBanner = true;
+      commitChange();
+    }
+  });
+  el.querySelector('#mv-banner-clear')?.addEventListener('click', () => {
+    mv.bannerUrls = [];
+    commitChange();
+  });
+  el.querySelectorAll('[data-mv-banner-remove]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-mv-banner-remove'));
+      if (!Array.isArray(mv.bannerUrls) || idx < 0 || idx >= mv.bannerUrls.length) return;
+      mv.bannerUrls.splice(idx, 1);
+      commitChange();
+    });
+  });
   el.querySelector('#mv-title')?.addEventListener('input', (e) => { mv.title = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#mv-subtitle')?.addEventListener('input', (e) => { mv.subtitle = e.target.value; commitChange({ reRender: false }); });
   el.querySelector('#mv-org')?.addEventListener('input', (e) => { mv.orgName = e.target.value; commitChange({ reRender: false }); });

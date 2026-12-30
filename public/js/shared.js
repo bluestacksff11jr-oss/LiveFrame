@@ -338,6 +338,10 @@ export function createDefaultMapViewScene() {
     characterUrl: '',
     showPoster: false,     // no posters by default in map view
     casterMode: 'auto',    // 'auto' | '0' | '1' | '2'
+    showBanner: true,      // show uploaded banner(s) beside map when no casters are live
+    bannerFit: 'contain',  // 'contain' | 'cover'
+    bannerRotateSec: 8,    // seconds per banner when multiple are uploaded
+    bannerUrls: [],        // uploaded banner image/video URLs shown when casters are absent
   };
 }
 
@@ -668,6 +672,14 @@ export function ensureStateDefaults(candidate) {
       casterMode: ['auto', '0', '1', '2'].includes(String(rawMapView.casterMode))
         ? String(rawMapView.casterMode)
         : defScenes.mapview.casterMode,
+      showBanner: rawMapView.showBanner !== false,
+      bannerFit: rawMapView.bannerFit === 'cover' ? 'cover' : 'contain',
+      bannerRotateSec: Number.isFinite(Number(rawMapView.bannerRotateSec))
+        ? Math.min(60, Math.max(3, Math.round(Number(rawMapView.bannerRotateSec))))
+        : defScenes.mapview.bannerRotateSec,
+      bannerUrls: Array.isArray(rawMapView.bannerUrls)
+        ? rawMapView.bannerUrls.filter((u) => typeof u === 'string' && u.trim()).slice(0, 12)
+        : [],
     },
     slotlist: {
       ...defScenes.slotlist,

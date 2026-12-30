@@ -2292,6 +2292,16 @@ registerScene('caster2', renderCasterDuoScene);
 
 let lastMapViewBgSig = '';
 let lastMapViewCharSig = '';
+let lastMapViewBannerSig = '';
+let mapViewBannerTimer = null;
+let mapViewBannerIdx = 0;
+
+function stopMapViewBannerTimer() {
+  if (mapViewBannerTimer) {
+    clearInterval(mapViewBannerTimer);
+    mapViewBannerTimer = null;
+  }
+}
 
 function renderMapViewScene(root, state, h) {
   const th = state.theme || {};
@@ -2302,7 +2312,11 @@ function renderMapViewScene(root, state, h) {
   const brbSlot = th.sceneSlots?.brb || {};
 
   const casterMode = resolveMapViewCasterMode(mv); // 'none' | 'solo' | 'duo'
-  const showPoster = Boolean(mv.showPoster) && casterMode !== 'duo';
+  const bannerUrls = Array.isArray(mv.bannerUrls)
+    ? mv.bannerUrls.map((u) => h.sanitizeMediaUrl(u)).filter(Boolean)
+    : [];
+  const showBanner = casterMode === 'none' && mv.showBanner !== false && bannerUrls.length > 0;
+  const showPoster = Boolean(mv.showPoster) && casterMode !== 'duo' && !showBanner;
 
   let wrap = root.querySelector('.sc-mapview');
   if (!wrap) {
@@ -2318,6 +2332,12 @@ function renderMapViewScene(root, state, h) {
 
       <!-- Optional left character poster (hidden by default — no posters in map view) -->
       <div class="sc-mv-character"></div>
+
+      <!-- Optional left banner panel shown when no casters are live -->
+      <div class="sc-mv-banner" aria-hidden="true">
+        <div class="sc-mv-banner-stage"></div>
+        <div class="sc-mv-banner-dots"></div>
+      </div>
 
       <!-- Caster cam slot A (used in solo beside poster/map, and top box in duo) -->
       <div class="sc-mv-cam sc-mv-cam-a obs-hole" aria-hidden="true">
@@ -2362,13 +2382,89 @@ function renderMapViewScene(root, state, h) {
     root.appendChild(wrap);
     lastMapViewBgSig = '';
     lastMapViewCharSig = '';
+    lastMapViewBannerSig = '';
   }
 
-  // Update layout modifier classes for 0 / 1 / 2 casters & optional poster
+  // Update layout modifier classes for 0 / 1 / 2 casters, optional banner & optional poster
   wrap.classList.toggle('mv-mode-none', casterMode === 'none');
   wrap.classList.toggle('mv-mode-solo', casterMode === 'solo');
   wrap.classList.toggle('mv-mode-duo', casterMode === 'duo');
   wrap.classList.toggle('mv-has-poster', showPoster);
+  wrap.classList.toggle('mv-has-banner', showBanner);
+
+  // Hydrate left-side no-caster banner(s)
+  const bannerBox = wrap.querySelector('.sc-mv-banner');
+  const bannerStage = wrap.querySelector('.sc-mv-banner-stage');
+  const bannerDots = wrap.querySelector('.sc-mv-banner-dots');
+  if (bannerBox && bannerStage && bannerDots) {
+    bannerBox.classList.toggle('fit-cover', mv.bannerFit === 'cover');
+    const rotateSec = Number.isFinite(Number(mv.bannerRotateSec))
+      ? Math.min(60, Math.max(3, Math.round(Number(mv.bannerRotateSec))))
+      : 8;
+    const bannerSig = `${showBanner ? 1 : 0}|${rotateSec}|${bannerUrls.join('|')}`;
+    if (bannerSig !== lastMapViewBannerSig) {
+      lastMapViewBannerSig = bannerSig;
+      stopMapViewBannerTimer();
+      mapViewBannerIdx = 0;
+      bannerStage.innerHTML = '';
+      bannerDots.innerHTML = '';
+      if (showBanner) {
+        bannerUrls.forEach((url, idx) => {
+          const slide = document.createElement('div');
+          slide.className = `sc-mv-banner-slide${idx === 0 ? ' active' : ''}`;
+          if (isVideoUrl(url)) {
+            const v = document.createElement('video');
+            v.src = url;
+            v.autoplay = true;
+            v.loop = true;
+            v.muted = true;
+            v.playsInline = true;
+            v.preload = 'auto';
+            slide.appendChild(v);
+            v.play().catch(() => {});
+          } else {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = '';
+            slide.appendChild(img);
+          }
+          bannerStage.appendChild(slide);
+        });
+        if (bannerUrls.length > 1) {
+          bannerDots.style.display = 'flex';
+          bannerUrls.forEach((_, idx) => {
+            const dot = document.createElement('span');
+            dot.className = `sc-mv-banner-dot${idx === 0 ? ' active' : ''}`;
+            bannerDots.appendChild(dot);
+          });
+          mapViewBannerTimer = setInterval(() => {
+            const slides = bannerStage.querySelectorAll('.sc-mv-banner-slide');
+            const dots = bannerDots.querySelectorAll('.sc-mv-banner-dot');
+            if (slides.length < 2) return;
+            mapViewBannerIdx = (mapViewBannerIdx + 1) % slides.length;
+            slides.forEach((s, i) => s.classList.toggle('active', i === mapViewBannerIdx));
+            dots.forEach((d, i) => d.classList.toggle('active', i === mapViewBannerIdx));
+          }, rotateSec * 1000);
+        } else {
+          bannerDots.style.display = 'none';
+        }
+      } else {
+        bannerDots.style.display = 'none';
+      }
+    }
+  }
+
+  // Keep caster cam preview guides accurate
+  const camAMeta = wrap.querySelector('.sc-mv-cam-a .sc-live-hole-meta');
+  if (camAMeta) {
+    camAMeta.textContent = casterMode === 'duo'
+      ? 'X:60  Y:75  W:910  H:388 · Place live OBS source below'
+      : (showPoster ? 'X:416  Y:195  W:556  H:560 · Place live OBS source below' : 'X:60  Y:135  W:910  H:680 · Place live OBS source below');
+  }
+  const camBMeta = wrap.querySelector('.sc-mv-cam-b .sc-live-hole-meta');
+  if (camBMeta) {
+    camBMeta.textContent = 'X:60  Y:487  W:910  H:388 · Place live OBS source below';
+  }
 
   // Caster name tags
   const tagA = wrap.querySelector('.sc-mv-cam-tag-a');
@@ -2435,6 +2531,48 @@ function renderMapViewScene(root, state, h) {
     } else {
       charEl.innerHTML = '';
     }
+  }
+
+  // Keep chamfered SVG border crisp and unstretched for wide 16:9 (0 casters, no banner, no poster) vs split mode
+  const isWideMap = casterMode === 'none' && !showPoster && !showBanner;
+  const mvSvg = wrap.querySelector('.sc-mv-frame-svg');
+  if (mvSvg && mvSvg.dataset.wide !== (isWideMap ? '1' : '0')) {
+    mvSvg.dataset.wide = isWideMap ? '1' : '0';
+    if (isWideMap) {
+      mvSvg.setAttribute('viewBox', '0 0 1600 900');
+      mvSvg.setAttribute('width', '1600');
+      mvSvg.setAttribute('height', '900');
+      const innerPoly = mvSvg.querySelector('.sc-mv-frame-inner');
+      const borderPoly = mvSvg.querySelector('.sc-mv-frame-border');
+      const brackets = mvSvg.querySelectorAll('.sc-mv-corner-bracket');
+      if (innerPoly) innerPoly.setAttribute('points', '42,10 1558,10 1590,42 1590,858 1558,890 42,890 10,858 10,42');
+      if (borderPoly) borderPoly.setAttribute('points', '36,2 1564,2 1598,36 1598,864 1564,898 36,898 2,864 2,36');
+      if (brackets[0]) brackets[0].setAttribute('points', '6,118 6,38 38,6 128,6');
+      if (brackets[1]) brackets[1].setAttribute('points', '1472,6 1562,6 1594,38 1594,118');
+      if (brackets[2]) brackets[2].setAttribute('points', '1594,782 1594,862 1562,894 1472,894');
+      if (brackets[3]) brackets[3].setAttribute('points', '128,894 38,894 6,862 6,782');
+    } else {
+      mvSvg.setAttribute('viewBox', '0 0 840 800');
+      mvSvg.setAttribute('width', '840');
+      mvSvg.setAttribute('height', '800');
+      const innerPoly = mvSvg.querySelector('.sc-mv-frame-inner');
+      const borderPoly = mvSvg.querySelector('.sc-mv-frame-border');
+      const brackets = mvSvg.querySelectorAll('.sc-mv-corner-bracket');
+      if (innerPoly) innerPoly.setAttribute('points', '42,10 798,10 830,42 830,758 798,790 42,790 10,758 10,42');
+      if (borderPoly) borderPoly.setAttribute('points', '36,2 804,2 838,36 838,764 804,798 36,798 2,764 2,36');
+      if (brackets[0]) brackets[0].setAttribute('points', '6,118 6,38 38,6 128,6');
+      if (brackets[1]) brackets[1].setAttribute('points', '712,6 802,6 834,38 834,118');
+      if (brackets[2]) brackets[2].setAttribute('points', '834,682 834,762 802,794 712,794');
+      if (brackets[3]) brackets[3].setAttribute('points', '128,794 38,794 6,762 6,682');
+    }
+  }
+
+  // Keep preview alignment guide accurate for wide 16:9 (0 casters, no poster) vs split mode
+  const mvGuideMeta = wrap.querySelector('.sc-mv-frame .sc-live-hole-meta');
+  if (mvGuideMeta) {
+    mvGuideMeta.textContent = isWideMap
+      ? 'X:160  Y:48  W:1600  H:900 · Place live OBS source below'
+      : 'X:1030  Y:75  W:840  H:800 · Place live OBS source below';
   }
 
   // 4. Big accent editable title below capture window
@@ -2810,14 +2948,18 @@ function renderAll(state) {
   currentState = normalized;
   applyThemeVars(normalized);
   if (renderCustomScene(normalized)) {
+    if ((MODE === 'live' ? normalized.overlay?.activeScene : MODE) !== 'mapview') {
+      stopMapViewBannerTimer();
+    }
     Object.values(el).forEach((node) => {
       setVisible(node, false);
       pauseLayerVideos(node);
     });
-    if (el.alerts) el.alerts.innerHTML = '';
+    clearAlerts();
     if (rtcLive) rtcLive.syncMounts();
     return;
   }
+  stopMapViewBannerTimer();
   renderTopBar(normalized);
   renderSideBoard(normalized);
   renderFacecam(normalized);

@@ -4367,7 +4367,8 @@ body.bg-checker {
   width: 900px;
   height: 960px;
 }
-.sc-mapview.mv-mode-duo .sc-mv-character {
+.sc-mapview.mv-mode-duo .sc-mv-character,
+.sc-mapview.mv-mode-none.mv-has-banner .sc-mv-character {
   display: none !important;
 }
 .sc-mv-character img {
@@ -4470,6 +4471,120 @@ body.bg-checker {
 .sc-mapview.mv-mode-duo .sc-mv-bg-shell {
   clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
   -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M60 75 H970 V463 H60 Z M60 487 H970 V875 H60 Z M1066 75 H1834 L1870 111 V839 L1834 875 H1066 L1030 839 V111 Z');
+}
+
+/* No-caster Banner slot (left side beside map window when 0 casters are live and banner(s) are uploaded) */
+.sc-mv-banner {
+  position: absolute;
+  display: none;
+  left: 60px;
+  top: 75px;
+  width: 910px;
+  height: 800px;
+  z-index: 4;
+  border-radius: 14px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--th-bg) 78%, #000);
+  border: 2.5px solid var(--th-accent);
+  box-shadow:
+    0 20px 54px color-mix(in srgb, var(--th-bg) 80%, transparent),
+    0 0 24px color-mix(in srgb, var(--th-accent) 28%, transparent),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.sc-mapview.mv-mode-none.mv-has-banner .sc-mv-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-mv-banner-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sc-mv-banner-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-mv-banner-slide.active {
+  opacity: 1;
+}
+.sc-mv-banner-slide img,
+.sc-mv-banner-slide video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.sc-mv-banner.fit-cover .sc-mv-banner-slide img,
+.sc-mv-banner.fit-cover .sc-mv-banner-slide video {
+  object-fit: cover;
+}
+.sc-mv-banner-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 10, 14, 0.62);
+}
+.sc-mv-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+.sc-mv-banner-dot.active {
+  background: var(--th-accent);
+  transform: scale(1.25);
+}
+
+/* Wide centered 16:9 framed Map View ONLY when no casters, no banner, and no poster are shown */
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-bg-shell {
+  clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M196 48 H1724 L1760 84 V912 L1724 948 H196 L160 912 V84 Z');
+  -webkit-clip-path: path(evenodd, 'M0 0 H1920 V1080 H0 Z M196 48 H1724 L1760 84 V912 L1724 948 H196 L160 912 V84 Z');
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-frame {
+  left: 160px;
+  top: 48px;
+  width: 1600px;
+  height: 900px;
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-frame-svg {
+  width: 1600px;
+  height: 900px;
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-title-wrap {
+  left: 160px;
+  top: 960px;
+  width: 1600px;
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-title-accent {
+  width: 92px;
+  height: 4px;
+  margin-bottom: 6px;
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-title {
+  font-size: 68px;
+  line-height: 0.9;
+  letter-spacing: 8px;
+}
+.sc-mapview.mv-mode-none:not(.mv-has-poster):not(.mv-has-banner) .sc-mv-subtitle {
+  margin-top: 4px;
+  font-size: 16px;
+  letter-spacing: 6px;
 }
 
 /* Right: transparent capture window chamfered frame (scales in) */
@@ -4587,6 +4702,9 @@ body.bg-checker {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+  .sc-mv-banner-slide {
+    transition: none !important;
   }
 }
 
@@ -5407,6 +5525,10 @@ body.bg-checker {
     calc(100% - 36px) calc(100% - 2px), 36px calc(100% - 2px),
     2px calc(100% - 36px), 2px 36px
   );
+}
+.rtc-clip-mv .rtc-slot-video {
+  object-fit: contain !important;
+  background: transparent;
 }
 
 .rtc-clip-sl {
